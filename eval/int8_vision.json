@@ -1,0 +1,13 @@
+{
+ "what": "cosine between the int8 and the full-precision image vector of the same product photo",
+ "clip_vit_b32": {
+  "images": 12000,
+  "mean": 0.892,
+  "min": 0.601
+ },
+ "siglip2_base": {
+  "images": 200,
+  "mean": 0.764,
+  "min": 0.402
+ }
+}

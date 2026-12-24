@@ -1,0 +1,10 @@
+numpy==2.5.5
+scipy==1.18.1
+pillow==13.0.0
+onnxruntime==1.32.0
+tokenizers==0.22.2
+huggingface_hub==1.33.0
+safetensors==0.8.0
+# recsys.py only. The recorded run used a CPU notebook image whose versions were not logged.
+torch==2.8.0
+transformers==4.56.2

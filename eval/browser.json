@@ -1,0 +1,51 @@
+{
+ "command": "node tests/browser.mjs URL SHOTS",
+ "machine": "Apple M1, 16 GB, shared with other jobs",
+ "runtime": "headless Chromium, WASM, one thread",
+ "runs": [
+  {
+   "run_at": "2026-12-24T10:11:45.124Z",
+   "errors": [],
+   "widths": {
+    "390": {
+     "first_search_ms": 3424,
+     "warm_median_ms": 1713,
+     "warm_max_ms": 2577,
+     "ranking_median_ms": 84,
+     "first_photo_ms": 41591,
+     "overflow_px": 0
+    },
+    "1440": {
+     "first_search_ms": 1696,
+     "warm_median_ms": 1742,
+     "warm_max_ms": 5798,
+     "ranking_median_ms": 133,
+     "first_photo_ms": 8063,
+     "overflow_px": 0
+    }
+   }
+  },
+  {
+   "run_at": "2026-12-24T11:13:06+00:00",
+   "errors": [],
+   "widths": {
+    "390": {
+     "first_search_ms": 29762,
+     "warm_median_ms": 516,
+     "warm_max_ms": 1497,
+     "ranking_median_ms": 29,
+     "first_photo_ms": 3183,
+     "overflow_px": 0
+    },
+    "1440": {
+     "first_search_ms": 28093,
+     "warm_median_ms": 442,
+     "warm_max_ms": 854,
+     "ranking_median_ms": 24,
+     "first_photo_ms": 5188,
+     "overflow_px": 0
+    }
+   }
+  }
+ ]
+}

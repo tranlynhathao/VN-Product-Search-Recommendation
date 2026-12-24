@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tiệm Tìm: tả món đồ, thấy món đồ</title>
+<link rel="stylesheet" href="app.css">
+<header>
+  <h1>Tiệm Tìm</h1>
+  <form id="ask" role="search">
+    <input id="q" type="search" placeholder="Ví dụ: ghế sofa da nâu" aria-label="Tả món đồ cần tìm" autocomplete="off">
+    <button>Tìm</button>
+    <label class="photo">Tìm bằng ảnh<input id="file" type="file" accept="image/*"></label>
+  </form>
+  <p class="examples queries">Thử: <button type="button">ghế cao quầy bar bọc nệm kem chân sắt đen</button> <button type="button">bình gốm lớn men đỏ cam để sàn</button> <button type="button">thắt lưng da nâu khóa bạc</button> <button type="button">kệ tivi gỗ có cửa kính</button> <button type="button">vi cam tay nu mau cam san ho duc lo hoa van</button></p>
+  <p class="examples photos">Ảnh mẫu: <button type="button" data-photo="chair.jpg" aria-label="Tìm theo ảnh mẫu: ghế"><img src="data/photos/chair.jpg" alt="" width="56" height="56"></button><button type="button" data-photo="shoe.jpg" aria-label="Tìm theo ảnh mẫu: giày"><img src="data/photos/shoe.jpg" alt="" width="56" height="56"></button><button type="button" data-photo="lamp.jpg" aria-label="Tìm theo ảnh mẫu: đèn bàn"><img src="data/photos/lamp.jpg" alt="" width="56" height="56"></button></p>
+  <p id="status" aria-live="polite">Đang mở cửa hàng…</p>
+</header>
+<main>
+  <section id="rec" hidden><h2>Gợi ý tiếp theo <button id="clear" type="button">Xóa món đã xem</button></h2><p class="note">Dựa trên nội dung những món bạn vừa bấm, nên món chưa ai mua vẫn được gợi ý.</p><ul id="recs" class="rail"></ul></section>
+  <section><h2 id="head">Trên kệ hôm nay</h2><ul id="list" class="grid"></ul></section>
+  <section class="study" aria-labelledby="study-h">
+    <h2 id="study-h">Gợi ý được đo đến đâu</h2>
+    <p class="note">Đo trên lịch sử mua trò chơi điện tử (Amazon Reviews 2023, 814.586 lượt, chia theo thời gian, 21.637 khách chấm), không phải trên hàng ở trang này. NDCG@10, càng cao càng tốt; trong ngoặc là khoảng tin cậy 95%.</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Cách gợi ý</th><th scope="col">Mọi món</th><th scope="col">Chỉ xếp hàng mới</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Chuỗi (SASRec)</th><td>0,0106<small>0,0098 đến 0,0115</small></td><td>không xếp được</td></tr>
+        <tr><th scope="row">Hai tháp đọc tên món</th><td>0,0094<small>0,0086 đến 0,0102</small></td><td>0,0223<small>0,0204 đến 0,0242</small></td></tr>
+        <tr><th scope="row">Phổ biến nhất</th><td>0,0087<small>0,0080 đến 0,0094</small></td><td>0,0022<small>0,0017 đến 0,0027</small></td></tr>
+        <tr><th scope="row">Gần nội dung (đang dùng ở trang này)</th><td>0,0061<small>0,0054 đến 0,0067</small></td><td>0,0215<small>0,0196 đến 0,0234</small></td></tr>
+      </tbody>
+    </table></div>
+    <p class="note">Điểm tuyệt đối thấp: phải đoán đúng món trong hơn 25.000 món, qua khoảng thời gian nhiều năm. Với hàng mới, “phổ biến nhất” và các cách dựa trên mã món không có gì để dựa vào.</p>
+    <p class="note">Trang này còn xếp lại danh sách để bớt những món gần giống hệt nhau. Trên cùng phần kiểm tra, NDCG@10 của gợi ý theo nội dung đi từ 0,0061 (0,0054 đến 0,0067) thành 0,0061 (0,0055 đến 0,0068) khi xếp mọi món, và từ 0,0215 xuống 0,0211 (0,0192 đến 0,0230) khi chỉ xếp hàng mới. Mức xếp lại được chọn trên phần dò.</p>
+  </section>
+</main>
+<footer>Ảnh và mô tả sản phẩm: <a href="https://amazon-berkeley-objects.s3.amazonaws.com/index.html">Amazon Berkeley Objects</a>, giấy phép <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (đã thu nhỏ ảnh). Đây là cửa hàng mẫu, không bán hàng. Mô hình chạy ngay trong trình duyệt; câu gõ và ảnh của bạn không rời máy. <a href="https://github.com/tranlynhathao/VN-Product-Search-Recommendation">Mã nguồn và cách đo</a>.</footer>
+<script type="module" src="app.js"></script>
+</html>

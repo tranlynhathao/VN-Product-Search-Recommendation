@@ -1,0 +1,12 @@
+{
+ "what": "bytes the page downloads from huggingface.co, read from the hub file listing at the pinned revisions",
+ "files": {
+  "Xenova/multilingual-e5-small@761b726dd3/tokenizer.json": 17082730,
+  "Xenova/multilingual-e5-small@761b726dd3/onnx/model_quantized.onnx": 118308185,
+  "onnx-community/siglip2-base-patch16-224-ONNX@dedd1e3500/tokenizer.json": 34363039,
+  "onnx-community/siglip2-base-patch16-224-ONNX@dedd1e3500/onnx/text_model_quantized.onnx": 283438275,
+  "onnx-community/siglip2-base-patch16-224-ONNX@dedd1e3500/onnx/vision_model_fp16.onnx": 186039516
+ },
+ "first_typed_sentence_MB": 453,
+ "first_own_photo_MB": 186
+}

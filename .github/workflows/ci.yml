@@ -1,0 +1,14 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: pip install pytest==9.2.0 && pytest -q tests
+      - run: npm install -g playwright@1.62.1 && playwright install --with-deps chromium
+      - run: node tests/samples.mjs # no model download: the sample sentences and photos only
