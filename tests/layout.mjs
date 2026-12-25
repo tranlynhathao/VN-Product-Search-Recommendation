@@ -91,6 +91,13 @@ try {
     assert.equal(await page.evaluate(() => window.lastView.item), Number(await page.locator("#list .card").nth(2).getAttribute("data-item")));
     if (small) await page.keyboard.press("Escape");
 
+    // an empty box goes back to all products
+    await page.fill("#q", "");
+    await page.click("#ask button");
+    assert.equal(await page.locator("#head").textContent(), "All products");
+    assert.ok((await page.locator("#list .card").count()) === 30);
+    await check("all products");
+
     await page.click("#how-open");
     assert.ok(await page.locator("#how").isVisible());
     assert.ok((await page.locator("#found tr").count()) === 5);

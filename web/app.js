@@ -240,7 +240,9 @@ async function searchPhoto(file, name) {
 
 const guard = (work) => work.catch((e) => { console.error(e); say("The model did not load. Check the connection and try again.", true); }).finally(() => $("scroll").setAttribute("aria-busy", "false"));
 const busy = (text) => { say(text); $("scroll").setAttribute("aria-busy", "true"); $("detail").classList.remove("open"); };
-$("ask").onsubmit = (e) => { e.preventDefault(); const q = $("q").value.trim(); if (q) { busy("Looking…"); guard(search(q)); } };
+$("ask").onsubmit = (e) => { e.preventDefault(); const q = $("q").value.trim(); if (q) { busy("Looking…"); guard(search(q)); } else shelves(); };
+// the × of the search box, or clearing it and pressing Enter, goes back to the shelves
+$("q").addEventListener("search", () => $("q").value.trim() || shelves());
 $("file").onchange = (e) => { const f = e.target.files[0]; if (f) { busy("Looking at the photo…"); guard(searchPhoto(f)); } e.target.value = ""; };
 
 document.querySelectorAll(".photos button").forEach((b) => (b.onclick = () => {
@@ -258,9 +260,14 @@ $("found").innerHTML = [["The first thing shown is the right kind", "first_resul
 $("found-note").textContent = `${measured.questions.in_shop} kinds of thing the shop has (“belt”), ${measured.questions.not_in_shop} it has not (“jeans”) and 66 long descriptions written from product photos. Of the products marked as a match, ${Math.round(measured.en.kept_in_colour_and_right[0] * 100)}% are the right kind. The questions were made up for this test; no shoppers were asked.`;
 
 
-// Before a question: the shelves by kind. Then the first sample answers, so the page opens on a result.
-show("All products", Array.from(items.keys()).filter((i) => !out.has(i)).sort((a, b) => kindOf(a).localeCompare(kindOf(b), "en") || a - b), [], ["", ""]);
-say(`${many(stock)} products.`);
+/** Without a question: every product, by kind. */
+function shelves() {
+  show("All products", Array.from(items.keys()).filter((i) => !out.has(i)).sort((a, b) => kindOf(a).localeCompare(kindOf(b), "en") || a - b), [], ["", ""]);
+  say(`${many(stock)} products.`);
+  mark();
+}
+// The shelves first, then the first sample answers, so the page opens on a result.
+shelves();
 if (!$("q").value) {
   $("q").value = document.querySelector(".queries button").textContent;
   if (live) { $("q").value = ""; say("Type something to begin."); }
