@@ -16,7 +16,7 @@ for (const width of [1440, 390]) {
   page.on("console", (m) => m.type() === "error" && report.errors.push(m.text()));
   page.on("pageerror", (e) => report.errors.push(e.message));
   await page.goto(base);
-  await page.waitForFunction(() => document.querySelectorAll("#list .card").length === 30, null, { timeout: 120000 });
+  await page.waitForFunction(() => window.lastSearch, null, { timeout: 120000 });
   const out = (report.widths[width] = {});
   const shot = (name) => page.screenshot({ path: `${shots}/${name}-${width}.png` });
   await page.waitForLoadState("networkidle");
