@@ -37,33 +37,14 @@ for (const [key, v] of Object.entries(stored)) {
 }
 console.log(`${Object.keys(stored).length} samples answered, ${outside.length} requests outside the page`);
 
-// a click on a product puts it in the middle, with twelve different products of its kind around it
+// a click on a product shows it, with twelve different products like it; the results stay as they were
+const shelf = await page.locator("#list .card").count();
 await page.locator("#list .card").nth(3).click();
 await page.waitForFunction(() => window.lastView);
-const looked = await page.evaluate(() => ({ ...window.lastView, first: document.querySelector("#list .card img").getAttribute("src"), cards: document.querySelectorAll("#list .card").length, seen: document.querySelectorAll("#recs li").length }));
+const looked = await page.evaluate(() => ({ ...window.lastView, first: document.querySelector("#detail .big").getAttribute("src"), cards: document.querySelectorAll("#list .card").length, similar: document.querySelectorAll("#detail .similar button").length, seen: document.querySelectorAll("#recs li").length }));
 assert.equal(looked.first, `data/img/${looked.item}.webp`);
 assert.equal(new Set([looked.item, ...looked.next]).size, 13);
-assert.deepEqual([looked.cards, looked.seen], [30, 1]);
-
-// when everything rests, no product lies on another, and the first is in the middle
-await page.waitForTimeout(1900);
-const boxes = await page.evaluate(() => [...document.querySelectorAll("#list li")].map((el) => { const r = el.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; }));
-boxes.forEach((a, i) => boxes.slice(i + 1).forEach((b) => assert.ok(a[2] <= b[0] + 1 || b[2] <= a[0] + 1 || a[3] <= b[1] + 1 || b[3] <= a[1] + 1, `card ${i}`)));
-const wallBox = await page.locator("#wall").boundingBox();
-assert.ok(Math.abs((boxes[0][0] + boxes[0][2]) / 2 - wallBox.x - wallBox.width / 2) < 2);
-
-// the whole shop fits into the window, and a drag moves the wall without choosing anything
-await page.click("#whole");
-await page.waitForFunction(() => { const m = new DOMMatrix(getComputedStyle(document.querySelector("#list")).transform); return m.a < 0.5; });
-await page.click("#whole");
-await page.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector("#list")).transform).a > 0.99);
-const before = await page.evaluate(() => new DOMMatrix(getComputedStyle(document.querySelector("#list")).transform).e);
-await page.mouse.move(500, 200);
-await page.mouse.down();
-await page.mouse.move(620, 240, { steps: 6 });
-await page.mouse.up();
-await page.waitForFunction((x) => Math.abs(new DOMMatrix(getComputedStyle(document.querySelector("#list")).transform).e - x - 120) < 1, before);
-assert.equal(await page.evaluate(() => window.lastView.item), looked.item, "a drag chose a product");
+assert.deepEqual([looked.cards, looked.similar, looked.seen], [shelf, 12, 1]);
 assert.deepEqual(outside, []);
 assert.deepEqual(errors, []);
 const phone = await browser.newPage({ viewport: { width: 390, height: 844 } });
@@ -71,7 +52,7 @@ await phone.goto(base);
 await phone.waitForSelector("#list .card");
 assert.equal(await phone.evaluate(() => document.documentElement.scrollWidth), 390);
 await phone.close();
-console.log("the wall rearranges around a product, moves and zooms");
+console.log("a product opens beside the results; no sideways scroll on a phone");
 
 // an edited sample is a new sentence: it has to go to the model
 await page.fill("#q", saved.queries[0].query + " x");
