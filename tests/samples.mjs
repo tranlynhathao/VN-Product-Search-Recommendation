@@ -30,7 +30,11 @@ const stored = await clickSamples(page, base);
 assert.deepEqual(outside, [], "a sample asked for something outside the page");
 assert.deepEqual(errors, []);
 assert.equal(Object.keys(stored).length, saved.queries.length + saved.photos.length);
-for (const [key, v] of Object.entries(stored)) assert.equal(v.cards, 30, key);
+for (const [key, v] of Object.entries(stored)) {
+  if (key === "jeans") assert.deepEqual([v.has, v.cards, v.sign], [false, 0, "jeans"], "the shop sells no jeans and has to say so");
+  else if (key.endsWith(".jpg")) assert.equal(v.cards, 30, key);
+  else assert.deepEqual([v.has, v.cards, v.sign], [true, Math.min(30, v.fits), undefined], key);
+}
 console.log(`${Object.keys(stored).length} samples answered, ${outside.length} requests outside the page`);
 
 // a click on a product puts it in the middle, with twelve different products of its kind around it

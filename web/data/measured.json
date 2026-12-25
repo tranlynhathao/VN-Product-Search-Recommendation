@@ -1,0 +1,67 @@
+{
+ "products": 11917,
+ "questions": {
+  "in_shop": 68,
+  "not_in_shop": 53
+ },
+ "en": {
+  "first_result_right": [
+   0.926,
+   0.839,
+   0.968
+  ],
+  "right_kind_in_first_10": [
+   0.895,
+   0.843,
+   0.939
+  ],
+  "says_it_has_it_when_it_has": [
+   0.897,
+   0.802,
+   0.949
+  ],
+  "says_it_has_not_when_it_has_not": [
+   0.962,
+   0.872,
+   0.99
+  ],
+  "kept_in_colour_and_right": [
+   0.853,
+   0.799,
+   0.903
+  ],
+  "median_kept_in_colour": 5.0,
+  "long": [
+   0.894,
+   0.797,
+   0.948
+  ]
+ },
+ "vi": {
+  "first_result_right": [
+   0.471,
+   0.357,
+   0.588
+  ],
+  "right_kind_in_first_10": [
+   0.428,
+   0.346,
+   0.511
+  ],
+  "says_it_has_it_when_it_has": [
+   0.765,
+   0.651,
+   0.85
+  ],
+  "says_it_has_not_when_it_has_not": [
+   0.83,
+   0.708,
+   0.908
+  ],
+  "long": [
+   0.758,
+   0.642,
+   0.845
+  ]
+ }
+}

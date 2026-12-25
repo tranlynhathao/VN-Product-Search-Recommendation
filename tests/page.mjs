@@ -23,10 +23,24 @@ export async function serve() {
   return { server, base: `http://127.0.0.1:${server.address().port}` };
 }
 
+/** Open the page and wait until it has answered its opening question, or waits for one (?live). */
+export async function open(page, url) {
+  await page.goto(url);
+  await page.waitForFunction(() => window.lastSearch || document.querySelector("#status").textContent.startsWith("Type something"), null, { timeout: 120000 });
+}
+
+/** Type a sentence and press Find; the first one waits for the models. */
+export async function ask(page, query) {
+  await page.evaluate(() => (window.lastSearch = null));
+  await page.fill("#q", query);
+  await page.click("#ask button");
+  await page.waitForFunction(() => window.lastSearch, null, { timeout: 900000 });
+  return page.evaluate(() => ({ ...window.lastSearch, vectors: null, cards: document.querySelectorAll("#list .card").length, sign: document.querySelector("#more .sign q")?.textContent, says: document.querySelector("#head").textContent }));
+}
+
 /** Click every sample sentence and photo; return what each one found, keyed by sentence or file name. */
 export async function clickSamples(page, url) {
-  await page.goto(url);
-  await page.waitForFunction(() => document.querySelectorAll("#list .card").length === 30, null, { timeout: 120000 });
+  await open(page, url);
   const out = {};
   for (const selector of [".queries button", ".photos button"]) {
     for (const button of await page.locator(selector).all()) {
@@ -36,8 +50,8 @@ export async function clickSamples(page, url) {
       await page.waitForFunction(() => window.lastSearch, null, { timeout: 900000 });
       out[key] = await page.evaluate(() => {
         const b64 = (v) => v && btoa(String.fromCharCode(...new Uint8Array(v.buffer)));
-        const { found, vectors } = window.lastSearch;
-        return { found, cards: document.querySelectorAll("#list .card").length, e5: b64(vectors.e5) || undefined, siglip: b64(vectors.siglip) };
+        const { found, vectors, has, fits } = window.lastSearch;
+        return { found, has, fits, sign: document.querySelector("#more .sign q")?.textContent, cards: document.querySelectorAll("#list .card").length, e5: b64(vectors.e5) || undefined, siglip: b64(vectors.siglip) };
       });
     }
   }

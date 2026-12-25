@@ -1,47 +1,4 @@
-// Ranking rules shared with scripts/lexical.py and scripts/search_eval.py.
-export const words = (s) => s.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [];
-
-export const fold = (s) => s.normalize("NFD").replace(/\p{Mn}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D");
-
-export function translate(query, glossary) {
-  let table = glossary;
-  if (fold(query) === query.normalize("NFD")) {
-    table = {};
-    for (const [key, value] of Object.entries(glossary)) {
-      const k = fold(key);
-      table[k] = Object.hasOwn(table, k) ? `${table[k]} ${value}` : value;
-    }
-  }
-  const w = words(query.normalize("NFC")), out = [];
-  for (let i = 0; i < w.length;) {
-    let n = 3;
-    while (n && !(i + n <= w.length && Object.hasOwn(table, w.slice(i, i + n).join(" ")))) n--;
-    if (n) out.push(...table[w.slice(i, i + n).join(" ")].split(" "));
-    else out.push(w[i]);
-    i += n || 1;
-  }
-  return out;
-}
-
-export function bm25(docs, k1 = 1.2, b = 0.75) {
-  const post = new Map(), len = new Float32Array(docs.length);
-  docs.forEach((text, d) => {
-    const tf = new Map();
-    for (const t of words(text)) tf.set(t, (tf.get(t) ?? 0) + 1), len[d]++;
-    for (const [t, f] of tf) (post.get(t) ?? post.set(t, []).get(t)).push(d, f);
-  });
-  const avg = len.reduce((a, x) => a + x, 0) / docs.length;
-  return (terms) => {
-    const out = new Float32Array(docs.length);
-    for (const t of new Set(terms)) {
-      const p = post.get(t) ?? [], n = p.length / 2;
-      const idf = Math.log(1 + (docs.length - n + 0.5) / (n + 0.5));
-      for (let j = 0; j < p.length; j += 2)
-        out[p[j]] += (idf * p[j + 1] * (k1 + 1)) / (p[j + 1] + k1 * (1 - b + (b * len[p[j]]) / avg));
-    }
-    return out;
-  };
-}
+// Ranking rules shared with scripts/fit.py.
 
 /** int8 rows scaled to unit length, as Float32. */
 export function unitRows(int8, dim) {
@@ -65,10 +22,19 @@ export function dot(rows, q) {
   return out;
 }
 
-export function standard(s) {
-  const mean = s.reduce((a, x) => a + x, 0) / s.length;
-  const sd = Math.sqrt(s.reduce((a, x) => a + (x - mean) ** 2, 0) / s.length);
-  return s.map((x) => (x - mean) / (sd + 1e-9));
+// Chosen on the 248 "choose" questions of eval/short_queries.tsv.
+export const NAME = 0.5, FIT_NAME = 0.5, FITS = 0.015, FITS_VI = -0.027;
+
+/** False for a sentence with Vietnamese letters; é alone is left to café and rosé. */
+export const fromEnglish = (s) => !/[ăâđêôơưàáãèìíòóõùúýạ-ỹ]/i.test(s.normalize("NFC"));
+
+/**
+ * image, name: how well the question matches each picture and each name. noun: how well the best other product name matches the picture.
+ * A product fits when the question describes its picture better than that name does, with help from its own name. The shop has the thing when any product fits.
+ */
+export function fitting(image, name, noun, english = true, skip = new Set()) {
+  const score = image.map((x, i) => x + NAME * name[i]), fit = image.map((x, i) => x - noun[i] + FIT_NAME * (name[i] - 0.8));
+  return { score, fit, has: fit.some((x, i) => !skip.has(i) && x >= (english ? FITS : FITS_VI)) };
 }
 
 export const top = (s, k, skip = new Set()) =>

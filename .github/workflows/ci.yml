@@ -9,7 +9,27 @@ jobs:
         with: { python-version: "3.12" }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: pip install pytest==9.2.0 && pytest -q tests
+      - run: pip install pytest==9.2.0 numpy==2.5.5 && pytest -q tests
       - run: npm install -g playwright@1.62.1 && playwright install --with-deps chromium
       - run: node --test tests/wall.test.mjs
       - run: node tests/samples.mjs # no model download: the sample sentences and photos only
+
+  # the page with its real text models, about 450 MB from Hugging Face
+  models:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install -g playwright@1.62.1 && playwright install --with-deps chromium
+      - id: samples
+        run: node tests/samples.mjs --live
+      - if: ${{ !cancelled() }}
+        run: node tests/live.mjs
+      - if: ${{ failure() && steps.samples.outcome == 'failure' }}
+        run: node scripts/precompute.mjs
+      - if: ${{ failure() && steps.samples.outcome == 'failure' }}
+        uses: actions/upload-artifact@v4
+        with: { name: examples, path: web/data/examples.json }

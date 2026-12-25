@@ -1,18 +1,45 @@
 # VN Product Search and Recommendation
 
-Search a sample shop of 12,000 products by typing a sentence in Vietnamese or by giving a photo. Click a few products to get suggestions for what to look at next, including products that nobody has bought yet. The models run in the browser, so your sentence and your photo never leave your machine. The page itself is in Vietnamese.
+Describe a thing or give a photo and a sample shop of 11,917 products rearranges around the best match. If the shop does not sell it, a sign says so instead of showing the nearest wrong thing. Click a few products to get suggestions for what to look at next, including products that nobody has bought yet. The models run in the browser, so your words and your photo never leave your machine.
 
 **Live demo:** https://tranlynhathao.github.io/VN-Product-Search-Recommendation/
 
-The page is a wall of all 12,000 products. A question moves every one of them: the best match goes to the middle, and the closer a product stands to it, the better it fits. A click on a product puts that one in the middle. A computer without a graphics card gets a plainer drawing of the same wall.
+The page is a wall of all the products. A question moves every one of them: the best match goes to the middle, products that fit keep their colour, and the others fade. A click on a product puts that one in the middle. A computer without a graphics card gets a plainer drawing of the same wall.
 
 The sample sentences and sample photos on the page answer at once: their vectors were computed beforehand by the page itself. A sentence you type downloads the text models once (about 450 MB). Your own photo downloads the image model (about 190 MB).
 
-<p align="center"><img src="docs/diagrams/architecture.svg" width="830" alt="Once, on the development machine, 12,000 product photos and names are encoded into an index with thumbnails. In the browser, a Vietnamese sentence with diacritics goes to the e5-small and SigLIP 2 text encoders; without diacritics a glossary turns it into English for BM25 and SigLIP 2. The scores are added with fixed weights. A photo goes to the SigLIP 2 image encoder and the nearest photos are returned. Clicked products give content-based suggestions. All three fill the shelf of results. The sample sentences and photos use stored vectors instead of the encoders."></p>
+<p align="center"><img src="docs/diagrams/architecture.svg" width="830" alt="Once, on the development machine, 11,917 product photos and names are encoded into an index with thumbnails. In the browser, a sentence goes to the SigLIP 2 and e5-small text encoders. Products are ranked by the picture score plus half of the name score. If the sentence describes no product better than 5,595 other product names do, the page shows a sign saying not in this shop; otherwise what fits is shown in colour and the rest pale. A photo goes to the SigLIP 2 image encoder and the nearest photos are shown. Clicked products give suggestions with similar content. The samples use stored vectors instead of the encoders."></p>
 
 ## Results
 
-### Text search
+### Does it have what I ask for?
+
+The first version of this page always showed the nearest products. Asked for jeans, which the shop does not sell, it answered with a belt, shoes and fabric. Its test had only long descriptions of products that were there, so it never saw the fault.
+
+The page now compares the question with 5,595 other product names. For every product it knows how well the best of those names describes its picture. A product fits only if the question describes its picture better, with help from the product's own name. The shop has the thing when at least one product fits.
+
+68 things the shop sells and 53 it does not sell, asked in one to four words ([eval/short_queries.tsv](eval/short_queries.tsv)). They were labelled by searching all product names before any model saw them, and scored once:
+
+| | English | Vietnamese |
+| --- | --- | --- |
+| The first result is the right kind of thing | 93% (84 to 97) | 47% (36 to 59) |
+| Right kind among the first ten | 90% (84 to 94) | 43% (35 to 51) |
+| Says it has it, when it has | 90% (80 to 95) | 76% (65 to 85) |
+| Says it has not, when it has not | 96% (87 to 99) | 83% (71 to 91) |
+| A long description finds the very product, in the first ten | 89% (80 to 95) | 76% (64 to 84) |
+
+Brackets are 95% intervals. “Right kind” means that the product's name matches a word pattern written for the question; when the shop has fewer than ten such products, only as many places are counted.
+
+- In English it missed “pacifier”, “mop”, “safe”, “hand truck”, “tie clip”, “swimming cap”, “easel” and wrongly claimed to have “cowboy hat”, “tweezers”.
+- Of the products kept in colour, 85% (80 to 90) are the right kind.
+- **Vietnamese is clearly worse.** The page marks those answers as guesses and suggests asking in English.
+- All 369 English questions were also typed into the page itself ([tests/live.mjs](tests/live.mjs)). 3 verdicts differed from this study, which leaves 60 of the 68 things found and 51 of the 53 refused.
+- The rule was chosen on 248 other questions. On those it reaches 95% and 99% for the two verdicts in English. An earlier rule averaged the three best matches and missed things the shop has only one of, such as a violin or a sewing machine.
+- The questions were made up for this test. No shopper was asked, and no second person has checked the labels.
+
+### Which model
+
+This comparison was made on the 100 long sentences in Vietnamese, before the page moved to English.
 
 100 Vietnamese sentences, each composed from a product photo without reading the product's name. 34 were used to choose the weights. The other 66 were scored once.
 
@@ -26,15 +53,13 @@ The top 10 of every method were pooled, shuffled, and shown without method or sc
 | Image vectors, multilingual CLIP | 0.082 (0.039 to 0.133) | 0.130 (0.066 to 0.196) |
 | Image vectors, SigLIP 2 base | 0.385 (0.309 to 0.461) | 0.615 (0.528 to 0.704) |
 | Best mix without SigLIP 2 | 0.200 (0.142 to 0.264) | 0.319 (0.236 to 0.401) |
-| **In the page: SigLIP 2 0.7 + e5 0.3** | **0.364 (0.291 to 0.439)** | **0.630 (0.542 to 0.715)** |
+| **SigLIP 2 0.7 + e5 0.3** (first version of the page) | **0.364 (0.291 to 0.439)** | **0.630 (0.542 to 0.715)** |
 
 Brackets are 95% intervals (bootstrap over sentences).
 
-- SigLIP 2 is the change that matters. The mix in the page is 0.31 NDCG@10 above the best mix without it (0.21 to 0.41).
+- SigLIP 2 is the change that matters. The last mix is 0.31 NDCG@10 above the best mix without it (0.21 to 0.41).
 - Adding e5 to SigLIP 2 gains only 0.015 (-0.021 to 0.056). It is not clear that it helps at all.
 - Precision@5 is low partly because a sentence has 4.3 relevant products on average (median 3). 8 of the 66 have none among those judged and score 0.
-
-**Without diacritics.** Fed directly to the models, such a sentence reaches NDCG@10 0.046 (0.016 to 0.088). The page first turns it into English with the glossary (chosen on the 34). NDCG@10 rises to 0.234 (0.156 to 0.310), a gain of 0.188 (0.110 to 0.270). This is still far below typing with diacritics, and words missing from the glossary are lost.
 
 **Finding the one target product** (the product whose photo the sentence was composed from; near-identical photos count): Recall@10 0.70 (0.60 to 0.80) and NDCG@10 0.49 (0.40 to 0.59). Without SigLIP 2: 0.34 and 0.20. This measure is strict, because many products look alike.
 
@@ -66,7 +91,7 @@ Content similarity tends to fill the list with near-identical products, so the p
 
 ### In the browser
 
-Apple M1 with 16 GB shared with other jobs, headless Chromium, WebAssembly on one thread, 10 typed sentences at each of two screen widths, measured twice ([eval/browser.json](eval/browser.json)):
+Apple M1 with 16 GB shared with other jobs, headless Chromium, WebAssembly on one thread, 10 typed sentences at each of two screen widths, measured twice ([eval/browser.json](eval/browser.json)). These times are from the first version of the page; the text models are the same:
 
 | With the models loaded | First run | Second run |
 | --- | --- | --- |
@@ -79,10 +104,11 @@ Downloads: 453 MB for the first typed sentence, 186 MB more for your own photo (
 
 ## Limits
 
-- Product names are in English because the source data has no Vietnamese. The page adds a Vietnamese product type under each.
-- Relevance was judged by a model. No real shopper and no second person has checked it. Only products that reached some method's top 10 were judged.
-- The test sentences, the glossary and the product type labels were each composed in one pass and have not been checked by a second person. 66 sentences is a small set.
-- The sample sentences on the page come from the 34 used to choose the weights. They show the page, they are not evidence of accuracy.
+- The page is built for English. In Vietnamese the text models are much weaker, and the page says so.
+- About one thing in ten that the shop sells is reported as missing, and a few absent things are claimed. A photo always gets an answer, even when the shop has nothing like it.
+- 83 of the 12,000 entries are fabric samples or pictures without a product, and are left out of the wall.
+- Relevance in the model comparison was judged by a model. Only products that reached some method's top 10 were judged.
+- The long test sentences and the glossary were each composed in one pass and have not been checked by a second person. 66 sentences is a small set.
 - The recommendation networks were trained once, with one seed.
 - Not measured on WebGPU or on a real phone.
 
@@ -96,6 +122,7 @@ pytest -q tests                           # needs node
 node --test tests/wall.test.mjs           # places on the wall
 node tests/samples.mjs                    # needs Playwright; downloads no model
 node tests/samples.mjs --live             # also compares with the real models (about 640 MB)
+node tests/live.mjs                       # types all 369 questions and compares the verdicts with the study
 ```
 
 Rebuild the data (about 3 GB of disk, in `work/` or the folder named by `DATA_DIR`):
@@ -109,7 +136,8 @@ python wall.py ../web                                         # all products in 
 node precompute.mjs                                          # vectors of the samples (Playwright)
 python recsys.py --data DATA_DIR --out ../eval/recsys.json   # recommendation study, CPU is enough
 python embed.py clip_vision clip_vision_fp32 && python search_eval.py
-python judge.py score && python judge.py report              # search scores from the stored judgments
+python judge.py score && python judge.py report              # model comparison from the stored judgments
+python short_search.py                                       # does it have what I ask for? Needs the product taxonomy below
 ```
 
 ## Sources and licences
@@ -118,4 +146,5 @@ The code is under [Apache-2.0](LICENSE). Data, photos and models keep their own 
 
 - Product photos and descriptions: [Amazon Berkeley Objects](https://amazon-berkeley-objects.s3.amazonaws.com/index.html), © Amazon.com, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Photos were resized and only part of the catalogue is used.
 - Purchase history: [Amazon Reviews 2023](https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023), used for measurement only and not redistributed here.
+- Product names to compare with: the leaves of [Google's product taxonomy](https://www.google.com/basepages/producttype/taxonomy.en-US.txt), saved as `judge/google_product_taxonomy.txt` in the data folder. The list is not redistributed; the page holds one number per product computed from it.
 - Models: [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small) (MIT) and [SigLIP 2 base](https://huggingface.co/google/siglip2-base-patch16-224) (Apache-2.0). For comparison only: [clip-ViT-B-32-multilingual-v1](https://huggingface.co/sentence-transformers/clip-ViT-B-32-multilingual-v1) (Apache-2.0) and [CLIP ViT-B/32](https://github.com/openai/CLIP) (MIT). The page runs them with [Transformers.js](https://github.com/huggingface/transformers.js) (Apache-2.0).
