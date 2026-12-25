@@ -33,6 +33,7 @@ Brackets are 95% intervals. “Right kind” means that the product's name match
 - In English it missed “pacifier”, “mop”, “safe”, “hand truck”, “tie clip”, “swimming cap”, “easel” and wrongly claimed to have “cowboy hat”, “tweezers”.
 - Of the products kept in colour, 85% (80 to 90) are the right kind.
 - **Vietnamese is clearly worse.** The page marks those answers as guesses and suggests asking in English.
+- All 369 English questions were also typed into the page itself ([tests/live.mjs](tests/live.mjs)). 3 verdicts differed from this study, which leaves 60 of the 68 things found and 51 of the 53 refused.
 - The rule was chosen on 248 other questions. On those it reaches 95% and 99% for the two verdicts in English. An earlier rule averaged the three best matches and missed things the shop has only one of, such as a violin or a sewing machine.
 - The questions were made up for this test. No shopper was asked, and no second person has checked the labels.
 
