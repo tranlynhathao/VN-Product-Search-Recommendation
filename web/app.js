@@ -1,4 +1,5 @@
-import { bm25, diverse, dot, fold, standard, top, translate, unitRows } from "./lib/search.js";
+import { createWall } from "./lib/wall.js";
+import { bm25, diverse, dot, fold, standard, translate, unitRows } from "./lib/search.js";
 
 // the model library is fetched only when a sentence or a photo has no precomputed vector
 const LIBRARY = "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1";
@@ -8,10 +9,11 @@ const say = (text) => ($("status").textContent = text);
 const bin = async (url) => (await fetch(url)).arrayBuffer();
 const once = (load) => { let p; return () => (p ??= load().catch((e) => { p = undefined; throw e; })); };
 
-const [types, shop, glossary, e5Bin, siglipBin] = await Promise.all([
+const [types, shop, glossary, e5Bin, siglipBin, picture] = await Promise.all([
   fetch("lib/types.json").then((r) => r.json()),
   fetch("data/catalog.json").then((r) => r.json()), fetch("lib/glossary.json").then((r) => r.json()),
   bin("data/e5.bin"), bin("data/siglip.bin"),
+  fetch("data/wall.webp").then((r) => r.blob()).then((b) => createImageBitmap(b, { colorSpaceConversion: "none" })),
 ]);
 const ready = live ? { queries: [], photos: [] } : await (await fetch("data/examples.json")).json();
 const decode = (b64) => new Float32Array(Uint8Array.from(atob(b64), (c) => c.charCodeAt(0)).buffer);
@@ -20,28 +22,67 @@ const keyword = bm25(items.map((it) => it[3]));
 const seen = [];
 const LAMBDA = 0.5; // chosen on the validation window: scripts/diversity.py
 
-function card(i) {
-  const li = document.createElement("li"), b = document.createElement("button"), img = new Image(), name = document.createElement("span");
-  b.type = "button"; b.className = "card"; img.src = `data/img/${i}.webp`; img.alt = ""; img.loading = "lazy";
-  name.textContent = items[i][1]; name.lang = "en"; b.title = items[i][1];
-  b.append(img, name);
-  const kind = types[items[i][2]];
-  if (kind) b.append(Object.assign(document.createElement("small"), { textContent: kind }));
+const kindOf = (i) => types[items[i][2]] ?? "";
+function card(i, first) {
+  const li = document.createElement("li"), b = document.createElement("button"), img = new Image(), name = document.createElement("span"), kind = document.createElement("small");
+  b.type = "button"; b.className = first ? "card first" : "card"; img.src = `data/img/${i}.webp`; img.alt = "";
+  name.textContent = items[i][1]; name.lang = "en"; kind.textContent = kindOf(i);
+  b.append(img, kind, name);
   b.onclick = () => view(i); li.append(b);
   return li;
 }
-const show = (id, list) => $(id).replaceChildren(...list.map(card));
+const wall = createWall($("wall"), {
+  canvas: $("paint"), list: $("list"), more: $("more"), count: items.length, picture, card, onPick: view,
+  onHover(i, x, y) {
+    const tag = $("tag");
+    tag.hidden = i < 0;
+    if (i < 0) return;
+    tag.replaceChildren(Object.assign(document.createElement("b"), { textContent: kindOf(i) }), items[i][1]);
+    tag.classList.toggle("left", x > 0);
+    tag.classList.toggle("up", y > 0);
+    tag.style.left = `calc(50% + ${x}px)`;
+    tag.style.top = `calc(50% + ${y}px)`;
+  },
+});
+$("whole").onclick = (e) => (e.target.textContent = wall.whole() ? "Lại gần" : "Cả tiệm");
+$("in").onclick = () => wall.zoom(1.5);
+$("out").onclick = () => wall.zoom(1 / 1.5);
+
+/** Every product, the best first. */
+const ranked = (score) => Array.from(score.keys()).sort((a, b) => score[b] - score[a]);
+function show(order, title, hub) {
+  $("opening").hidden = true;
+  $("whole").textContent = "Cả tiệm";
+  $("tag").hidden = true;
+  $("head").textContent = title;
+  wall.arrange(order, hub);
+}
 
 function view(i) {
   if (seen.at(-1) !== i) seen.push(i);
   // recent clicks count more: 0.5 is the decay chosen on the validation window of the offline study
   const q = new Float32Array(384);
   seen.slice(-20).reverse().forEach((s, age) => { for (let j = 0; j < 384; j++) q[j] += e5[s * 384 + j] * 0.5 ** age; });
-  show("recs", diverse(e5, 384, dot(e5, q), 12, LAMBDA, new Set(seen)));
+  const score = dot(e5, q), known = new Set(seen), next = diverse(e5, 384, score, 12, LAMBDA, known), placed = new Set([...known, ...next]);
+  show([i, ...next, ...ranked(score).filter((x) => !placed.has(x)), ...[...known].filter((x) => x !== i).reverse()], `Gợi ý quanh ${kindOf(i) || items[i][1]}`);
+  $("recs").replaceChildren(...[...new Set(seen.slice().reverse())].slice(0, 6).map((s) => {
+    const li = document.createElement("li"), b = document.createElement("button"), img = new Image();
+    b.type = "button"; b.setAttribute("aria-label", `Về lại ${items[s][1]}`); img.src = `data/img/${s}.webp`; img.alt = "";
+    b.onclick = () => view(s); b.append(img); li.append(b);
+    return li;
+  }));
   $("rec").hidden = false;
-  say(`Đã xem ${seen.length} món. Gợi ý ở ngay dưới.`);
+  $("q").value = "";
+  mark();
+  say(seen.length > 1 ? `Xếp theo ${Math.min(20, seen.length)} món bạn vừa bấm, món mới bấm nặng hơn.` : "Xếp lại quanh món bạn vừa bấm.");
+  window.lastView = { item: i, next };
 }
 $("clear").onclick = () => { seen.length = 0; $("rec").hidden = true; };
+/** Which sample the wall answers now. */
+const mark = (photo) => {
+  document.querySelectorAll(".queries button").forEach((b) => b.setAttribute("aria-pressed", String(b.textContent === $("q").value)));
+  document.querySelectorAll(".photos button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.photo === photo)));
+};
 
 const repo = {
   e5: ["Xenova/multilingual-e5-small", "761b726dd34fb83930e26aab4e9ac3899aa1fa78"],
@@ -94,11 +135,11 @@ async function search(query) {
   const score = new Float32Array(items.length);
   const parts = [[w.bm25_glossary, () => keyword(english)], [w.vector_text, () => dot(e5, v.e5)], [w.siglip, () => dot(siglip, v.siglip)]];
   for (const [weight, part] of parts) if (weight) standard(part()).forEach((x, i) => (score[i] += weight * x));
-  const found = top(score, 30), t2 = performance.now();
-  show("list", found);
-  $("head").textContent = `Kết quả cho “${query}”`;
-  say(known ? `Xong trong ${Math.round(t2 - t0)} ms. Câu mẫu đã tính sẵn nên không tải mô hình.`
-    : `Xong trong ${Math.round(t2 - t0)} ms (mô hình ${Math.round(t1 - t0)} ms, xếp hạng ${items.length.toLocaleString("vi")} món ${Math.round(t2 - t1)} ms).`);
+  const order = ranked(score), found = order.slice(0, 30), t2 = performance.now();
+  show(order, `Kết quả cho “${query}”`);
+  mark();
+  say(known ? `Xếp lại ${items.length.toLocaleString("vi")} món trong ${Math.round(t2 - t0)} ms. Câu bạn tự gõ cần tải mô hình một lần, khoảng 450 MB; ảnh cần 190 MB.`
+    : `Xếp lại ${items.length.toLocaleString("vi")} món trong ${Math.round(t2 - t0)} ms, trong đó mô hình ${Math.round(t1 - t0)} ms.`);
   window.lastSearch = { total: t2 - t0, rank: t2 - t1, found, vectors: v };
 }
 
@@ -116,11 +157,15 @@ async function searchPhoto(file, name) {
     const { pooler_output } = await model(await processor(image));
     vector = unit(Float32Array.from(pooler_output.data));
   }
-  const found = top(dot(siglip, vector), 30);
-  show("list", found);
-  $("head").textContent = name ? "Món giống ảnh mẫu" : "Món giống ảnh của bạn";
-  say(known ? `Xong trong ${Math.round(performance.now() - t0)} ms. Ảnh mẫu đã tính sẵn nên không tải mô hình.`
-    : `Xong trong ${Math.round(performance.now() - t0)} ms.`);
+  const order = ranked(dot(siglip, vector)), found = order.slice(0, 30), hub = new Image();
+  hub.className = "hub";
+  hub.alt = "";
+  hub.src = name ? `data/photos/${name}` : await new Promise((r) => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(file); });
+  show(order, name ? "Món giống ảnh mẫu" : "Món giống ảnh của bạn", hub);
+  $("q").value = "";
+  mark(name);
+  say(known ? `Ảnh nằm giữa, món giống nhất nằm sát quanh. Ảnh mẫu đã tính sẵn nên không tải mô hình.`
+    : `Ảnh của bạn nằm giữa, món giống nhất nằm sát quanh (${Math.round(performance.now() - t0)} ms).`);
   window.lastSearch = { total: performance.now() - t0, found, vectors: { siglip: vector } };
 }
 
@@ -128,18 +173,21 @@ const guard = (work) => work.catch((e) => { console.error(e); say("Không tải 
 $("ask").onsubmit = (e) => { e.preventDefault(); const q = $("q").value.trim(); if (q) { say("Đang tìm…"); guard(search(q)); } };
 $("file").onchange = (e) => { const f = e.target.files[0]; if (f) { say("Đang xem ảnh…"); guard(searchPhoto(f)); } };
 
-// a fixed spread across the catalogue for the first screen, one product of each type
 document.querySelectorAll(".photos button").forEach((b) => (b.onclick = () => {
   const name = b.dataset.photo;
   say("Đang xem ảnh…");
   guard((async () => searchPhoto(await (await fetch(`data/photos/${name}`)).blob(), name))());
 }));
 
-const first = [], kinds = new Set();
-for (let k = 0; first.length < 30 && k < items.length; k++) {
-  const i = (k * 397) % items.length;
-  if (!kinds.has(items[i][2])) kinds.add(items[i][2]), first.push(i);
-}
-show("list", first);
 document.querySelectorAll(".queries button").forEach((b) => (b.onclick = () => { $("q").value = b.textContent; $("ask").requestSubmit(); }));
-say(`${items.length.toLocaleString("vi")} món trên kệ. Câu mẫu và ảnh mẫu bấm là ra ngay. Câu bạn tự gõ cần tải mô hình một lần (khoảng 450 MB), ảnh của bạn cần 190 MB.`);
+
+// The shelves as they stand, by kind; then the first sentence moves everything.
+wall.shelve(Array.from(items.keys()).sort((a, b) => kindOf(a).localeCompare(kindOf(b), "vi") || a - b));
+$("opening").hidden = true;
+const opening = document.querySelector(".queries button").textContent;
+setTimeout(() => {
+  if ($("q").value || seen.length || document.querySelector("#list .card")) return;
+  $("q").value = opening;
+  if (live) return say("Gõ một câu để bắt đầu.");
+  guard(search(opening));
+}, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 900);

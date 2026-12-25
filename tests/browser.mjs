@@ -56,7 +56,7 @@ for (const width of [1440, 390]) {
   }
 
   await page.locator("#list .card").first().click();
-  await page.waitForFunction(() => document.querySelectorAll("#recs .card").length === 12);
+  await page.waitForFunction(() => window.lastView?.next.length === 12);
   await page.waitForLoadState("networkidle");
   await shot("recommend");
   await page.locator(".study").screenshot({ path: `${shots}/study-${width}.png` });

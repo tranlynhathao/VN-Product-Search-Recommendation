@@ -4,6 +4,8 @@ Search a sample shop of 12,000 products by typing a sentence in Vietnamese or by
 
 **Live demo:** https://tranlynhathao.github.io/VN-Product-Search-Recommendation/
 
+The page is a wall of all 12,000 products. A question moves every one of them: the best match goes to the middle, and the closer a product stands to it, the better it fits. A click on a product puts that one in the middle. A computer without a graphics card gets a plainer drawing of the same wall.
+
 The sample sentences and sample photos on the page answer at once: their vectors were computed beforehand by the page itself. A sentence you type downloads the text models once (about 450 MB). Your own photo downloads the image model (about 190 MB).
 
 <p align="center"><img src="docs/diagrams/architecture.svg" width="830" alt="Once, on the development machine, 12,000 product photos and names are encoded into an index with thumbnails. In the browser, a Vietnamese sentence with diacritics goes to the e5-small and SigLIP 2 text encoders; without diacritics a glossary turns it into English for BM25 and SigLIP 2. The scores are added with fixed weights. A photo goes to the SigLIP 2 image encoder and the nearest photos are returned. Clicked products give content-based suggestions. All three fill the shelf of results. The sample sentences and photos use stored vectors instead of the encoders."></p>
@@ -91,6 +93,7 @@ The page needs no build step:
 ```bash
 python3 -m http.server 8812 -d web        # then open http://127.0.0.1:8812/
 pytest -q tests                           # needs node
+node --test tests/wall.test.mjs           # places on the wall
 node tests/samples.mjs                    # needs Playwright; downloads no model
 node tests/samples.mjs --live             # also compares with the real models (about 640 MB)
 ```
@@ -102,6 +105,7 @@ pip install -r requirements.txt
 cd scripts
 python catalog.py && python sheets.py                        # catalogue and the 100 target products
 python embed.py e5 siglip_vision && python export.py         # page data into web/data
+python wall.py ../web                                         # all products in one picture, web/data/wall.webp
 node precompute.mjs                                          # vectors of the samples (Playwright)
 python recsys.py --data DATA_DIR --out ../eval/recsys.json   # recommendation study, CPU is enough
 python embed.py clip_vision clip_vision_fp32 && python search_eval.py
