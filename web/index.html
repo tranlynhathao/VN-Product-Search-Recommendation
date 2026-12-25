@@ -2,50 +2,69 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>The Corner Shop: describe a thing, see the thing</title>
-<meta name="description" content="Describe a thing or show a photo and all 11,917 things in the shop rearrange around the best match. If the shop has not got it, it says so. Runs in your browser.">
-<meta name="theme-color" content="#0a7d3e">
-<link rel="preload" href="fonts/phudu-300-900-latin.woff2" as="font" type="font/woff2" crossorigin>
+<title>Corner Shop: product search</title>
+<meta name="description" content="Describe a thing or show a photo to search 11,917 products. If the shop does not sell it, the page says so. Runs in your browser.">
+<meta name="theme-color" content="#ffffff">
 <link rel="stylesheet" href="app.css">
-<main>
-  <section class="shop">
-    <div class="wall" id="wall" aria-label="The wall of goods">
-      <canvas id="paint" aria-hidden="true"></canvas>
-      <div id="more" class="layer" aria-hidden="true"></div>
-      <h2 id="head" class="unseen">On the shelves today</h2>
-      <ol id="list" class="layer"></ol>
-      <p id="tag" hidden></p>
-      <p id="opening">Opening up…</p>
-      <div class="tools"><button type="button" id="whole">Whole shop</button><button type="button" id="out" aria-label="Zoom out">−</button><button type="button" id="in" aria-label="Zoom in">+</button></div>
+<header class="bar">
+  <h1>Corner Shop</h1>
+  <form id="ask" role="search">
+    <input id="q" type="search" placeholder="Describe what you need" aria-label="Describe the thing you need" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <button class="primary">Find</button>
+  </form>
+  <label class="button photo"><span class="long">Search by&nbsp;</span><span class="short">photo</span><input id="file" type="file" accept="image/*"></label>
+  <button type="button" id="how-open" class="button">How it was measured</button>
+</header>
+<main class="work">
+  <aside class="side" aria-label="Samples and filters">
+    <section>
+      <h2>Try a sample</h2>
+      <p class="queries"><button type="button">brown leather belt with a silver buckle</button> <button type="button">bar stool with cream cushion and black metal legs</button> <button type="button">large floor vase with an orange red glaze</button> <button type="button">wooden TV stand with glass doors</button> <button type="button">jeans</button></p>
+      <div class="photos"><button type="button" data-photo="chair.jpg" aria-label="Search by sample photo: chair"><img src="data/photos/chair.jpg" alt="" width="56" height="56"></button><button type="button" data-photo="shoe.jpg" aria-label="Search by sample photo: shoe"><img src="data/photos/shoe.jpg" alt="" width="56" height="56"></button><button type="button" data-photo="lamp.jpg" aria-label="Search by sample photo: table lamp"><img src="data/photos/lamp.jpg" alt="" width="56" height="56"></button></div>
+    </section>
+    <section class="kinds">
+      <h2 id="kinds-h">Kind, among the closest 100</h2>
+      <ul id="kinds" aria-labelledby="kinds-h"></ul>
+    </section>
+    <section id="rec" hidden>
+      <h2>Opened</h2>
+      <ul id="recs"></ul>
+      <button id="clear" type="button" class="link">Forget all</button>
+    </section>
+    <p class="source">Photos and names: <a href="https://amazon-berkeley-objects.s3.amazonaws.com/index.html">Amazon Berkeley Objects</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. A sample shop: nothing is for sale.</p>
+  </aside>
+  <section class="results" aria-labelledby="head">
+    <div class="results-bar">
+      <h2 id="head">All products</h2>
+      <label class="sort">Sort <select id="sort"><option value="match">Best match</option><option value="name">Name, A to Z</option></select></label>
     </div>
-    <div class="board">
-      <h1>Corner Shop</h1>
-      <form id="ask" role="search">
-        <input id="q" type="search" placeholder="What do you need?" aria-label="Describe the thing you need" autocomplete="off" spellcheck="false" enterkeyhint="search">
-        <button>Find</button>
-      </form>
-      <p class="examples queries"><button type="button">brown leather belt with a silver buckle</button> <button type="button">bar stool with cream cushion and black metal legs</button> <button type="button">large floor vase with an orange red glaze</button> <button type="button">wooden TV stand with glass doors</button> <button type="button">jeans</button></p>
-      <div class="examples photos"><button type="button" data-photo="chair.jpg" aria-label="Search by sample photo: chair"><img src="data/photos/chair.jpg" alt="" width="56" height="56"></button><button type="button" data-photo="shoe.jpg" aria-label="Search by sample photo: shoe"><img src="data/photos/shoe.jpg" alt="" width="56" height="56"></button><button type="button" data-photo="lamp.jpg" aria-label="Search by sample photo: table lamp"><img src="data/photos/lamp.jpg" alt="" width="56" height="56"></button><label class="photo">Use your own photo<input id="file" type="file" accept="image/*"></label></div>
-      <p id="status" aria-live="polite"></p>
-      <div id="rec" hidden><span>Seen</span><ul id="recs"></ul><button id="clear" type="button">Forget all</button></div>
+    <p id="status" aria-live="polite">Opening the shop…</p>
+    <div id="more"></div>
+    <div id="scroll" tabindex="-1">
+      <ol id="list" class="grid" aria-label="Results"></ol>
+      <p id="empty" hidden></p>
+      <h3 id="near-head" hidden></h3>
+      <ol id="near" class="grid" aria-label="Closest products that do not match"></ol>
+      <button type="button" id="next" class="button" hidden>Show more</button>
     </div>
   </section>
-  <section class="how">
-    <h2>In colour if it fits, pale if it does not</h2>
-    <p>The shop has 11,917 things. A question moves them all: the best match goes to the middle, the rest line up around it. Things that really fit keep their colour, the others fade. When nothing fits, a sign says so. Drag to walk around, pinch or press “Whole shop” to see everything.</p>
-    <p>Click a thing and it takes the middle, and the shop rearranges around the things you just clicked. Only their looks and names count, so something nobody has bought yet can still be suggested.</p>
-  </section>
-  <section class="study" aria-labelledby="find-h">
-    <h2 id="find-h">How often it is right</h2>
+  <aside id="detail" aria-label="Selected product"></aside>
+</main>
+<dialog id="how" aria-labelledby="how-title">
+  <div class="how-head">
+    <h2 id="how-title">How it was measured</h2>
+    <button type="button" id="how-close" class="button">Close</button>
+  </div>
+  <div class="how-body">
+    <p>The shop has 11,917 products. A product matches when your words describe its photo better than the best of 5,595 other product names does, with help from its own name. When none matches, the page says the shop does not sell it and shows the closest ones, marked as not a match. A photo always gets an answer. Opening products brings up others with a similar look and name; there is no purchase history for this shop, so nothing here says what people bought together.</p>
+    <h3 id="find-h">How often it is right</h3>
     <p class="note">Measured on questions that were not used to set anything up. A result is right when the product's name says it is that kind of thing. Ranges are 95% confidence intervals.</p>
     <div class="scroll"><table>
       <thead><tr><th scope="col">Asked in</th><th scope="col">English</th><th scope="col">Vietnamese</th></tr></thead>
       <tbody id="found"></tbody>
     </table></div>
     <p class="note" id="found-note"></p>
-  </section>
-  <section class="study" aria-labelledby="study-h">
-    <h2 id="study-h">How good the suggestions are</h2>
+      <h3 id="study-h">How good the suggestions are</h3>
     <p class="note">Measured on the purchase history of video games (Amazon Reviews 2023, 814,586 reviews, split by time, 21,637 shoppers scored), not on the goods of this page. NDCG@10, higher is better; ranges are 95% confidence intervals.</p>
     <div class="scroll"><table>
       <thead><tr><th scope="col">Method</th><th scope="col">All products</th><th scope="col">New products only</th></tr></thead>
@@ -58,8 +77,8 @@
     </table></div>
     <p class="note">The scores are low in absolute terms: the task is to name the next purchase among more than 25,000 products, over years. For new products, “most popular” and the methods built on product numbers have nothing to go by.</p>
     <p class="note">The page also reorders the suggestions so that near twins do not crowd them. On the same test, content similarity goes from 0.0061 (0.0054 to 0.0067) to 0.0061 (0.0055 to 0.0068) over all products, and from 0.0215 down to 0.0211 (0.0192 to 0.0230) over new ones. The amount of reordering was chosen on the validation part.</p>
-  </section>
-</main>
-<footer>Product photos and descriptions: <a href="https://amazon-berkeley-objects.s3.amazonaws.com/index.html">Amazon Berkeley Objects</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (photos made smaller). A sample shop: nothing is for sale. The models run in your browser; what you type and your photos never leave your computer. <a href="https://github.com/tranlynhathao/VN-Product-Search-Recommendation">Source code and how it was measured</a>.</footer>
+  <p class="note">Product photos and descriptions: <a href="https://amazon-berkeley-objects.s3.amazonaws.com/index.html">Amazon Berkeley Objects</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (photos made smaller). The models run in your browser; what you type and your photos never leave your computer. <a href="https://github.com/tranlynhathao/VN-Product-Search-Recommendation">Source code and how it was measured</a>.</p>
+  </div>
+</dialog>
 <script type="module" src="app.js"></script>
 </html>

@@ -1,14 +1,14 @@
 # VN Product Search and Recommendation
 
-Describe a thing or give a photo and a sample shop of 11,917 products rearranges around the best match. If the shop does not sell it, a sign says so instead of showing the nearest wrong thing. Click a few products to get suggestions for what to look at next, including products that nobody has bought yet. The models run in the browser, so your words and your photo never leave your machine.
+Describe a thing or give a photo and a sample shop of 11,917 products shows what matches. If the shop does not sell it, the page says so instead of passing off the nearest wrong thing. Open a few products to get suggestions for what to look at next, including products that nobody has bought yet. The models run in the browser, so your words and your photo never leave your machine.
 
 **Live demo:** https://tranlynhathao.github.io/VN-Product-Search-Recommendation/
 
-The page is a wall of all the products. A question moves every one of them: the best match goes to the middle, products that fit keep their colour, and the others fade. A click on a product puts that one in the middle. A computer without a graphics card gets a plainer drawing of the same wall.
+The page is one screen: the question on top, the kinds of product on the left, the results in the middle and the chosen product on the right with twelve like it. Matches come first; below a ruled line are the closest products that do not match. When nothing matches, all of them are below the line. The shop has no purchase history, so the page does not say what people bought together.
 
 The sample sentences and sample photos on the page answer at once: their vectors were computed beforehand by the page itself. A sentence you type downloads the text models once (about 450 MB). Your own photo downloads the image model (about 190 MB).
 
-<p align="center"><img src="docs/diagrams/architecture.svg" width="830" alt="Once, on the development machine, 11,917 product photos and names are encoded into an index with thumbnails. In the browser, a sentence goes to the SigLIP 2 and e5-small text encoders. Products are ranked by the picture score plus half of the name score. If the sentence describes no product better than 5,595 other product names do, the page shows a sign saying not in this shop; otherwise what fits is shown in colour and the rest pale. A photo goes to the SigLIP 2 image encoder and the nearest photos are shown. Clicked products give suggestions with similar content. The samples use stored vectors instead of the encoders."></p>
+<p align="center"><img src="docs/diagrams/architecture.svg" width="830" alt="Once, on the development machine, 11,917 product photos and names are encoded into an index with thumbnails. In the browser, a sentence goes to the SigLIP 2 and e5-small text encoders. Products are ranked by the picture score plus half of the name score. If the sentence describes no product better than 5,595 other product names do, the page shows a sign saying not in this shop; otherwise what fits is listed first and the rest below a line. A photo goes to the SigLIP 2 image encoder and the nearest photos are shown. Clicked products give suggestions with similar content. The samples use stored vectors instead of the encoders."></p>
 
 ## Results
 
@@ -31,7 +31,7 @@ The page now compares the question with 5,595 other product names. For every pro
 Brackets are 95% intervals. “Right kind” means that the product's name matches a word pattern written for the question; when the shop has fewer than ten such products, only as many places are counted.
 
 - In English it missed “pacifier”, “mop”, “safe”, “hand truck”, “tie clip”, “swimming cap”, “easel” and wrongly claimed to have “cowboy hat”, “tweezers”.
-- Of the products kept in colour, 85% (80 to 90) are the right kind.
+- Of the products marked as a match, 85% (80 to 90) are the right kind.
 - **Vietnamese is clearly worse.** The page marks those answers as guesses and suggests asking in English.
 - All 369 English questions were also typed into the page itself ([tests/live.mjs](tests/live.mjs)). 3 verdicts differed from this study, which leaves 60 of the 68 things found and 51 of the 53 refused.
 - The rule was chosen on 248 other questions. On those it reaches 95% and 99% for the two verdicts in English. An earlier rule averaged the three best matches and missed things the shop has only one of, such as a violin or a sewing machine.
@@ -106,7 +106,7 @@ Downloads: 453 MB for the first typed sentence, 186 MB more for your own photo (
 
 - The page is built for English. In Vietnamese the text models are much weaker, and the page says so.
 - About one thing in ten that the shop sells is reported as missing, and a few absent things are claimed. A photo always gets an answer, even when the shop has nothing like it.
-- 83 of the 12,000 entries are fabric samples or pictures without a product, and are left out of the wall.
+- 83 of the 12,000 entries are fabric samples or pictures without a product, and are left out.
 - Relevance in the model comparison was judged by a model. Only products that reached some method's top 10 were judged.
 - The long test sentences and the glossary were each composed in one pass and have not been checked by a second person. 66 sentences is a small set.
 - The recommendation networks were trained once, with one seed.
@@ -119,7 +119,7 @@ The page needs no build step:
 ```bash
 python3 -m http.server 8812 -d web        # then open http://127.0.0.1:8812/
 pytest -q tests                           # needs node
-node --test tests/wall.test.mjs           # places on the wall
+node tests/layout.mjs                     # one screen on a desktop, small type, keyboard
 node tests/samples.mjs                    # needs Playwright; downloads no model
 node tests/samples.mjs --live             # also compares with the real models (about 640 MB)
 node tests/live.mjs                       # types all 369 questions and compares the verdicts with the study
@@ -132,7 +132,6 @@ pip install -r requirements.txt
 cd scripts
 python catalog.py && python sheets.py                        # catalogue and the 100 target products
 python embed.py e5 siglip_vision && python export.py         # page data into web/data
-python wall.py ../web                                         # all products in one picture, web/data/wall.webp
 node precompute.mjs                                          # vectors of the samples (Playwright)
 python recsys.py --data DATA_DIR --out ../eval/recsys.json   # recommendation study, CPU is enough
 python embed.py clip_vision clip_vision_fp32 && python search_eval.py

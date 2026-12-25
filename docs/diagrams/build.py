@@ -17,8 +17,8 @@ NODES = [
     ("text", "step", "A sentence", 130, 240, 120, 46), ("photo", "step", "A photo", 130, 420, 120, 46), ("click", "step", "Clicked\nproducts", 130, 494, 120, 46),
     ("sig", "model", "SigLIP 2 (text)", 290, 208, 165, 44), ("e5", "model", "e5-small", 290, 274, 165, 44),
     ("rank", "step", "Rank: picture\n+ half of name", 495, 238, 135, 50), ("fit", "step", "Describes it better\nthan 5,595 other\nproduct names?", 668, 230, 150, 66),
-    ("vis", "model", "SigLIP 2 (image)", 290, 421, 165, 44), ("near", "step", "Nearest\nphotos", 495, 420, 135, 46), ("rec", "step", "Similar content\nto these", 290, 494, 165, 46),
-    ("sign", "screen", "“Not in\nthis shop”", 860, 236, 108, 54), ("shelf", "screen", "What fits\nin colour,\nthe rest pale", 860, 350, 108, 72),
+    ("vis", "model", "SigLIP 2 (image)", 290, 421, 165, 44), ("near", "step", "Nearest\nphotos", 495, 420, 135, 46), ("rec", "step", "Similar products,\nbeside the results", 290, 494, 165, 46),
+    ("sign", "screen", "“Not in\nthis shop”", 860, 236, 108, 54), ("shelf", "screen", "Results:\nmatches first,\nrest below", 860, 350, 108, 72),
     ("l1", "label", "none", 821, 230, 40, 20), ("l2", "label", "yes", 750, 304, 40, 20),
 ]
 RIGHT, LEFT = "exitX=1;exitY=0.5;", "entryX=0;entryY=0.5;"
@@ -29,7 +29,7 @@ EDGES = [  # source, target or a point, where it leaves and enters, the corners 
     ("sig", "rank", RIGHT + LEFT, [(475, 230), (475, 263)]), ("e5", "rank", RIGHT + LEFT, [(475, 296), (475, 263)]), ("rank", "fit", RIGHT + LEFT, []),
     ("fit", "sign", RIGHT + LEFT, []), ("fit", "shelf", "exitX=0.5;exitY=1;" + LEFT, [(743, 386)]),
     ("photo", "vis", RIGHT + LEFT, []), ("vis", "near", RIGHT + LEFT, []), ("click", "rec", RIGHT + LEFT, []),
-    ("near", "shelf", RIGHT + "entryX=0.3;entryY=1;", [(892, 443)]), ("rec", "shelf", RIGHT + "entryX=0.7;entryY=1;", [(936, 517)]),
+    ("near", "shelf", RIGHT + "entryX=0.5;entryY=1;", [(914, 443)]),
 ]
 cells = [f'<mxCell id="{i}" value={quoteattr(v).replace(chr(10), "&#10;")} style={quoteattr(BASE + KIND[k])} vertex="1" parent="1"><mxGeometry x="{x}" y="{y}" width="{w}" height="{h}" as="geometry"/></mxCell>'
          for i, k, v, x, y, w, h in NODES]
