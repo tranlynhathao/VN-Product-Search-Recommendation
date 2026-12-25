@@ -1,0 +1,370 @@
+query	vietnamese	in_shop	name_pattern	part
+belt	thắt lưng	yes	\bbelts?\b	choose
+sneakers	giày thể thao	yes	sneakers?|running shoes?|trainers?\b|sports? shoes?|walking shoes?	choose
+sandals	dép xăng đan	yes	sandals?	choose
+boots	giày bốt	yes	\bboots?\b|bootie	choose
+high heels	giày cao gót	yes	\bheel|\bpumps?\b|stiletto	choose
+slippers	dép đi trong nhà	yes	slippers?	choose
+baseball cap	mũ lưỡi trai	yes	\bcaps?\b|baseball hat|trucker hat	choose
+beanie	mũ len	yes	beanie|knit(ted)? (hat|cap)|skull cap	choose
+scarf	khăn quàng cổ	yes	scarf|scarves|neck (gaiter|warmer)|shawl	choose
+gloves	găng tay	yes	gloves?|mittens?	choose
+necktie	cà vạt	yes	\b(neck)?ties?\b	choose
+socks	tất chân	yes	\bsocks?\b	choose
+handbag	túi xách nữ	yes	handbag|\btote|satchel|crossbody|shoulder bag|clutch|\bpurse|hobo	choose
+backpack	ba lô	yes	backpack|rucksack|daypack	choose
+suitcase	vali kéo	yes	suitcase|spinner|luggage|carry-?on|trolley	choose
+wallet	ví da	yes	wallet|card (case|holder)|bifold	choose
+umbrella	ô che mưa	yes	umbrella	choose
+sunglasses	kính râm	yes	sunglass|eyewear|polarized	choose
+ring	nhẫn	yes	\brings?\b	choose
+earrings	hoa tai	yes	earrings?|\bstuds?\b|hoops?\b	choose
+necklace	dây chuyền	yes	necklace|pendant|\bchain\b	choose
+bracelet	vòng tay	yes	bracelet|bangle	choose
+sofa	ghế sofa	yes	sofa|couch|loveseat|sectional	choose
+bar stool	ghế quầy bar	yes	bar ?stool|counter stool|counter-height|bar-height|\bstools?\b	choose
+office chair	ghế văn phòng	yes	(office|desk|task|computer|executive).*chair|chair.*(office|desk)	choose
+dining table	bàn ăn	yes	dining.*table|table.*dining|kitchen table	choose
+desk	bàn làm việc	yes	\bdesk\b	choose
+bookcase	kệ sách	yes	book ?(case|shel)|shelving|\bshel(f|ves)\b	choose
+bed frame	khung giường	yes	bed ?frame|\bbed\b|platform bed	choose
+headboard	đầu giường	yes	headboard	choose
+mattress	nệm	yes	mattress	choose
+pillow	gối	yes	pillow|cushion	choose
+blanket	chăn	yes	blanket|throw\b|comforter|quilt|duvet	choose
+bed sheets	ga trải giường	yes	sheets?\b|bedding	choose
+bath towel	khăn tắm	yes	towels?\b	choose
+shower curtain	rèm phòng tắm	yes	shower curtain	choose
+window curtains	rèm cửa sổ	yes	curtains?\b|drapes?	choose
+rug	thảm trải sàn	yes	\brugs?\b|\bcarpet|runner\b	choose
+mirror	gương	yes	mirror	choose
+table lamp	đèn bàn	yes	(table|desk|bedside|accent).*lamp|lamp	choose
+ceiling fan	quạt trần	yes	ceiling fan	choose
+light bulb	bóng đèn	yes	bulbs?\b	choose
+wall clock	đồng hồ treo tường	yes	\bclock\b	choose
+vase	bình cắm hoa	yes	\bvases?\b	choose
+flower pot	chậu trồng cây	yes	planter|\bpots?\b.*(plant|flower)|flower ?pot	choose
+picture frame	khung ảnh	yes	(photo|picture).*frame|frame.*(photo|picture)|collage frame	choose
+frying pan	chảo rán	yes	fry(ing)? ?pan|skillet|tawa|saut[eé]	choose
+kitchen knife	dao làm bếp	yes	kni(fe|ves)	choose
+drinking glasses	ly thủy tinh	yes	\bglass(es)?\b|tumbler	choose
+coffee beans	cà phê	yes	coffee	choose
+tea bags	trà túi lọc	yes	\bteas?\b	choose
+loaf of bread	ổ bánh mì	yes	\bbread\b|\bloaf\b|bun|baguette|sourdough	choose
+cheese	phô mai	yes	cheese|cheddar|mozzarella|parmesan|gouda|brie	choose
+olive oil	dầu ô liu	yes	olive oil	choose
+pasta	mì Ý	yes	pasta|spaghetti|penne|fusilli|linguine|macaroni	choose
+pizza	bánh pizza	yes	pizza	choose
+dog bed	giường cho chó	yes	(dog|pet).*bed|bed.*(dog|pet)	choose
+cat litter box	khay vệ sinh cho mèo	yes	litter	choose
+shampoo	dầu gội	yes	shampoo	choose
+sunscreen	kem chống nắng	yes	sunscreen|\bspf\b|sun ?block	choose
+vitamins	viên vitamin	yes	vitamin|supplement|capsules|tablets|softgels	choose
+phone case	ốp điện thoại	yes	mobile cover|phone.*case|case.*(phone|iphone|galaxy)|back (case|cover)	choose
+headphones	tai nghe	yes	head(phone|set)|ear(phone|bud)	choose
+computer mouse	chuột máy tính	yes	\bmouse\b	choose
+keyboard	bàn phím	yes	keyboard	choose
+batteries	pin	yes	batter(y|ies)	choose
+printer paper	giấy in	yes	printer paper|copy paper|(multipurpose|copy).*paper	choose
+hammer	búa	yes	\bhammers?\b	choose
+yoga mat	thảm tập yoga	yes	(yoga|exercise|gym).*mat|mat.*(yoga|exercise)	choose
+dumbbells	tạ tay	yes	dumb-?bells?|hand weights?	choose
+washing machine	máy giặt	yes	washing machine	choose
+jeans	quần jean	no		choose
+evening dress	váy dạ hội	no		choose
+men's suit	bộ vest nam	no		choose
+bra	áo ngực	no		choose
+bikini	bikini	no		choose
+pajamas	đồ ngủ	no		choose
+leather jacket	áo khoác da	no		choose
+skirt	chân váy	yes	lehenga	choose
+wedding gown	váy cưới	no		choose
+laptop	máy tính xách tay	no		choose
+television	ti vi	yes	Smart TV	choose
+tablet computer	máy tính bảng	no		choose
+digital camera	máy ảnh kỹ thuật số	no		choose
+drone	máy bay không người lái	no		choose
+game console	máy chơi game	yes	Nintendo Switch - Neon	choose
+calculator	máy tính bỏ túi	no		choose
+electric guitar	đàn ghi ta điện	no		choose
+piano	đàn piano	no		choose
+drum kit	bộ trống	no		choose
+saxophone	kèn saxophone	no		choose
+trumpet	kèn trumpet	no		choose
+mountain bike	xe đạp leo núi	no		choose
+motorcycle	xe máy	no		choose
+car	ô tô	no		choose
+kick scooter	xe trượt scooter	no		choose
+skateboard	ván trượt	no		choose
+skis	ván trượt tuyết	no		choose
+surfboard	ván lướt sóng	no		choose
+kayak	thuyền kayak	no		choose
+tennis racket	vợt tennis	no		choose
+fishing rod	cần câu cá	no		choose
+motorcycle helmet	mũ bảo hiểm xe máy	no		choose
+snorkel mask	mặt nạ lặn	no		choose
+sleeping bag	túi ngủ	no		choose
+treadmill	máy chạy bộ	no		choose
+trampoline	bạt nhún	no		choose
+boxing gloves	găng tay đấm bốc	no		choose
+bathtub	bồn tắm	no		choose
+toilet	bồn cầu	no		choose
+baby stroller	xe đẩy em bé	no		choose
+baby crib	nôi em bé	no		choose
+bottle of red wine	chai rượu vang đỏ	yes	Cursive (Red Blend|Malbec)	choose
+beer can	lon bia	no		choose
+whisky bottle	chai rượu whisky	no		choose
+cigarettes	thuốc lá	no		choose
+novel	tiểu thuyết	no		choose
+newspaper	tờ báo	no		choose
+telescope	kính thiên văn	no		choose
+inkjet printer	máy in phun	no		choose
+video projector	máy chiếu phim	no		choose
+wifi router	bộ phát wifi	no		choose
+graphics card	card đồ họa	no		choose
+wheelchair	xe lăn	no		choose
+stethoscope	ống nghe bác sĩ	no		choose
+thermometer	nhiệt kế	yes	thermo-?hygrometer	choose
+chainsaw	máy cưa xích	no		choose
+lawn mower	máy cắt cỏ	no		choose
+power generator	máy phát điện	no		choose
+fire extinguisher	bình chữa cháy	no		choose
+clothes iron	bàn ủi	no		choose
+car tire	lốp ô tô	no		choose
+aquarium	bể cá	no		choose
+bird cage	lồng chim	no		choose
+chess set	bộ cờ vua	no		choose
+jigsaw puzzle	tranh ghép hình	no		choose
+toy train	tàu hỏa đồ chơi	no		choose
+kite	con diều	no		choose
+sword	thanh kiếm	no		choose
+cufflinks	khuy măng sét	yes	cuff links	choose
+sushi	sushi	no		choose
+paper shredder	máy hủy tài liệu	yes	^(?!.*(sharpening|lubricant)).*shredder	choose
+toaster	máy nướng bánh mì	yes	toaster	choose
+humidifier	máy tạo độ ẩm	yes	^(?!.*face).*humidifier	choose
+teddy bear	gấu bông	yes	^(?!.*(print|clock|case)).*teddy	choose
+telephone	điện thoại bàn	yes	telephone	choose
+stapler	dập ghim	yes	stapler	choose
+scissors	kéo	yes	scissors|shears	choose
+vacuum cleaner	máy hút bụi	yes	^(?!.*(cleaner bags|storage bags)).*vacuum cleaner	choose
+rice cooker	nồi cơm điện	yes	rice cooker	choose
+blender	máy xay sinh tố	yes	(countertop|immersion hand|advanced) blender|mixer grinder	choose
+coffee maker	máy pha cà phê	yes	coffee ?maker|espresso machine|coffee machine	choose
+shower head	vòi sen	yes	shower ?head|handheld shower|massaging handhel	choose
+violin	đàn vi ô lông	yes	violin	choose
+microscope	kính hiển vi	yes	microscope	choose
+binoculars	ống nhòm	yes	binoculars	choose
+candle	nến	yes	\bcandles?\b(?!.*(holder|lantern|sconce|stand|warmer))	choose
+honey	mật ong	yes	^(?!.*(jam & honey|jam and honey|home|nut|roast|cereal|dijon|mustard|graham|pretzel|turkey|\bham\b|chair|table|sofa|color|rivet|stone & beam|soap|flu|cracker|sauces)).*\bhoney\b	choose
+sugar	đường ăn	yes	^(?!.*(oatmeal|almond|free|low sugar|bar|snack|cookie|lotion|scrub)).*\bsugar\b	choose
+cutting board	thớt	yes	cutting board	choose
+measuring tape	thước dây	yes	tape measure|measuring tape	choose
+drill bits	mũi khoan	yes	drill bit	choose
+padlock	ổ khóa	yes	padlock	choose
+power bank	sạc dự phòng	yes	^(?!.*organi).*(power bank|portable charger)	choose
+hdmi cable	dây hdmi	yes	^(?!.*(dock|adapter|adaptor|switch|splitter|mount)).*hdmi.*(cable|cord)	choose
+microphone	micro thu âm	yes	^(?!.*(stand|speaker|headset|headphone)).*microphone	choose
+toothbrush	bàn chải đánh răng	yes	^(?!.*floss).*toothbrush	choose
+lipstick	son môi	yes	^(?!.*(rivet|print)).*(lipstick|lip kit)	choose
+diapers	tã giấy	yes	\b(diapers?|nappies|briefs)\b(?!.*(bag|backpack|cream|pail))	choose
+baby bottle	bình sữa	yes	baby bottle|feeding bottle	choose
+cat tree	nhà cây cho mèo	yes	cat tree|cat tower|cat condo	choose
+bird feeder	máng ăn cho chim	yes	bird ?feeder	choose
+kettlebell	tạ ấm	yes	kettlebell	choose
+jump rope	dây nhảy	yes	jump rope|skipping rope	choose
+football	quả bóng đá	yes	^(?!.*(knob|holder|finial|table|goal)).*\b(football|soccer ball)\b	choose
+bean bag	ghế lười hạt xốp	yes	bean ?bag	choose
+fire pit	lò đốt lửa ngoài trời	yes	fire ?pit(?!.*cover)	choose
+wrench	cờ lê	yes	wrench	choose
+air fryer	nồi chiên không dầu	yes	air fryer	choose
+hair dryer	máy sấy tóc	yes	hair ?dryer(?!.*holder)	choose
+electric kettle	ấm đun nước siêu tốc	yes	^(?!.*(chip|cooked|corn|drill|cover)).*\bkettle\b	choose
+space heater	máy sưởi	yes	\bheater\b	choose
+air conditioner	máy lạnh	yes	^(?!.*hair).*air conditioner	choose
+sewing machine	máy may	yes	sewing machine	choose
+pool table	bàn bi a	yes	pool table|billiard	choose
+hammock	võng	yes	^(?!.*(car |seat cover|pet )).*hammock	choose
+world map	bản đồ thế giới	yes	\bmap\b(?!.*(san francisco|new york))	choose
+popcorn	bắp rang bơ	yes	popcorn	choose
+microwave oven	lò vi sóng	yes	^(?!.*(popcorn|container|safe|storage|prep)).*\bmicrowave\b	choose
+step stool	thang ghế	yes	^(?!.*(cat tree|shel|towel|book|ladder back|dining)).*(step stool|\bladder\b)	choose
+refrigerator	tủ lạnh	yes	frost free.*refrigerator	choose
+wrist watch	đồng hồ đeo tay	yes	^(?!.*(stand|band|box|charg|case)).*\bwatch\b	choose
+christmas tree	cây thông noel	yes	weihnachtsbaum|christmas tree(?! stand)	choose
+crayons	bút màu sáp	yes	crayon	choose
+nail polish	sơn móng tay	yes	nail (kit|lacquer|polish)	choose
+radio	đài radio	yes	\bradio\b(?!.*(print|city))	choose
+webcam	camera máy tính	no		choose
+trombone	kèn trombone	no		choose
+harp	đàn hạc	no		choose
+accordion	đàn phong cầm	no		choose
+harmonica	kèn harmonica	no		choose
+vending machine	máy bán hàng tự động	no		choose
+roller skates	giày trượt patin	no		choose
+ice skates	giày trượt băng	no		choose
+snowboard	ván trượt tuyết	no		choose
+parachute	dù nhảy	no		choose
+crossbow	nỏ	no		choose
+hoverboard	xe điện tự cân bằng	no		choose
+electric scooter	xe máy điện	no		choose
+tractor	máy kéo	no		choose
+hijab	khăn trùm đầu hijab	no		choose
+wig	tóc giả	no		choose
+kimono	áo kimono	no		choose
+fax machine	máy fax	no		choose
+cash register	máy tính tiền	no		choose
+barcode scanner	máy quét mã vạch	no		choose
+metal detector	máy dò kim loại	no		choose
+walkie talkie	bộ đàm	no		choose
+security camera	camera an ninh	no		choose
+record player	máy hát đĩa than	no		choose
+hot tub	bồn sục	no		choose
+rocking horse	ngựa gỗ bập bênh	no		choose
+dollhouse	nhà búp bê	no		choose
+playing cards	bộ bài tây	no		choose
+spray paint	sơn xịt	no		choose
+welding mask	mặt nạ hàn	no		choose
+hearing aid	máy trợ thính	no		choose
+crutches	nạng	no		choose
+blood pressure monitor	máy đo huyết áp	no		choose
+syringe	ống tiêm	no		choose
+solar panel	tấm pin mặt trời	no		choose
+baseball bat	gậy bóng chày	no		choose
+dishwasher	máy rửa chén	no		choose
+ballet tutu	váy múa ba lê	no		choose
+horse saddle	yên ngựa	no		choose
+rowing machine	máy tập chèo thuyền	no		choose
+high chair for a baby	ghế ăn dặm cho bé	no		choose
+swimming goggles	kính bơi	no		choose
+gas mask	mặt nạ phòng độc	no		choose
+hot air balloon	khinh khí cầu	no		choose
+paintball gun	súng bắn sơn	no		choose
+bow tie	nơ đeo cổ	yes	\bbow tie\b	choose
+hula hoop	vòng lắc eo	no		choose
+yo-yo	con quay yo-yo	no		choose
+tattoo machine	máy xăm hình	no		choose
+beehive	tổ ong nuôi	no		choose
+globe of the earth	quả địa cầu	no		choose
+tuxedo	áo đuôi tôm	no		choose
+wine glasses	ly uống rượu vang	yes	\bwine glass	final
+corkscrew	dụng cụ mở rượu	yes	corkscrew|wine opener	final
+paper clips	kẹp giấy	yes	paper clips	final
+tripod	chân máy ảnh	yes	^(?!.*(lamp|microphone|white board|screen)).*tripod	final
+curtain rod	thanh treo rèm	yes	curtain rod	final
+door knob	tay nắm cửa	yes	door ?knob	final
+shoe rack	kệ giày	yes	shoe (rack|organizer|shelf)	final
+clothes hangers	móc treo quần áo	yes	^(?!.*(plant|coat rack|hanger holder|hose)).*hangers?\b	final
+toilet seat	nắp bồn cầu	yes	toilet seat	final
+bath mat	thảm nhà tắm	yes	bath (mat|rug)	final
+nightstand	tủ đầu giường	yes	^(?!.*lamp).*night ?stand	final
+coffee table	bàn trà	yes	^(?!.*(ottoman)).*coffee table	final
+recliner	ghế ngả lưng	yes	recliner	final
+chandelier	đèn chùm	yes	chandelier	final
+floor lamp	đèn cây	yes	floor lamp	final
+string lights	đèn dây	yes	string light|lights string	final
+notebook	quyển vở	yes	^(?!.*(backpack|charger|laptop|cooler|sleeve)).*\bnotebooks?\b	final
+envelopes	phong bì	yes	envelopes?	final
+sticky notes	giấy ghi chú	yes	sticky notes|self-stick	final
+laptop stand	giá đỡ laptop	yes	laptop.*(stand|desk|cooling|table)	final
+mouse pad	lót chuột	yes	mouse ?pad|standard mouse	final
+usb hub	bộ chia usb	yes	usb.*\bhub\b	final
+exercise bike	xe đạp tập	yes	exercise bike	final
+foam roller	con lăn massage	yes	foam roller	final
+beach towel	khăn tắm biển	yes	beach towel	final
+dog crate	chuồng chó	yes	dog (crate|cage)|crate.*dog	final
+motor oil	dầu nhớt	yes	motor oil	final
+car floor mats	thảm lót sàn ô tô	yes	car floor mat	final
+jumper cables	dây câu bình ắc quy	yes	jumper cable	final
+baby wipes	khăn ướt em bé	yes	baby wipes	final
+pacifier	núm vú giả	yes	pacifier|soother	final
+razor	dao cạo râu	yes	\brazors?\b	final
+mouthwash	nước súc miệng	yes	mouthwash|oral rinse	final
+breakfast cereal	ngũ cốc ăn sáng	yes	^(?!.*(chewy|bar\b|bars\b)).*(cereal|corn flakes|granola|oat rings|crisps rice)	final
+peanut butter	bơ đậu phộng	yes	peanut butter	final
+potato chips	khoai tây chiên lát	yes	potato chips|kettle.*potato	final
+ice cream	kem lạnh	yes	^(?!.*(scoop|maker|steel|dish)).*(ice cream|gelato)	final
+flour	bột mì	yes	^(?!.*(tortilla|crust|frozen|bread|cookie)).*\bflour\b	final
+tomato sauce	sốt cà chua	yes	marinara|(tomato|pasta).*sauce	final
+dinner plates	đĩa ăn	yes	dinner plates?|dinnerware|plate set|\bplates\b	final
+baking pan	khuôn nướng bánh	yes	(baking|cake|muffin|loaf|sheet) pan|baking sheet	final
+ice cube tray	khay đá	yes	ice cube	final
+water bottle	bình nước	yes	water bottle|sports? bottle	final
+trash bags	túi rác	yes	^(?!.*(hand soap|liquid)).*(trash|garbage|bin) bags?	final
+broom	chổi quét nhà	yes	\bbroom\b	final
+mop	cây lau nhà	yes	\bmop\b	final
+ironing board	cầu là quần áo	yes	ironing board	final
+safe	két sắt	yes	^(?!.*(cage|microwave|dishwasher|children)).*(security safe|\bsafe\b.*(box|cubic|lock)|resistant safe|book safe)	final
+screwdriver set	bộ tua vít	yes	screwdriver|torx	final
+pliers	kìm	yes	pliers	final
+safety glasses	kính bảo hộ	yes	safety (glasses|goggles?)|blocking safety	final
+hand truck	xe đẩy hàng	yes	hand truck|utility cart|platform truck|trolley	final
+air compressor	máy nén khí	yes	air compressor	final
+smoked salmon	cá hồi xông khói	yes	smoked.*salmon|salmon.*smoked|hot smoked sockeye	final
+whey protein	bột đạm whey	yes	whey protein|100% whey|whey	final
+punching bag	bao cát đấm bốc	yes	speed bag|punching bag	final
+guitar amplifier	loa khuếch đại đàn ghi ta	yes	guitar amplifier	final
+tie clip	kẹp cà vạt	yes	tie clip	final
+dominoes	cờ domino	yes	domino	final
+paper towel holder	giá để cuộn giấy	yes	paper towel holder	final
+cat hammock	võng cho mèo	yes	cat hammock	final
+swimming cap	mũ bơi	yes	swim hat	final
+waffle maker	máy làm bánh quế	yes	waffle maker	final
+pasta maker	máy cán mì	yes	pasta maker	final
+hair straightener	máy duỗi tóc	yes	hair straightener	final
+rugby ball	bóng bầu dục	yes	rugby ball	final
+easel	giá vẽ	yes	^(?!.*garment).*easel	final
+fireplace	lò sưởi điện	yes	fireplace	final
+bowling ball	bóng bowling	no		final
+canoe	xuồng	no		final
+megaphone	loa cầm tay	no		final
+cello	đàn xen lô	no		final
+tambourine	trống lắc	no		final
+ukulele	đàn ukulele	no		final
+banjo	đàn banjo	no		final
+xylophone	đàn mộc cầm	no		final
+dartboard	bia phi tiêu	no		final
+frisbee	đĩa ném	no		final
+boomerang	bu mê răng	no		final
+water gun	súng nước	no		final
+baby walker	xe tập đi	no		final
+baby monitor	máy theo dõi em bé	no		final
+breast pump	máy hút sữa	no		final
+car jack	kích xe ô tô	no		final
+bicycle helmet	mũ bảo hiểm xe đạp	no		final
+snow shovel	xẻng xúc tuyết	no		final
+leaf blower	máy thổi lá	no		final
+wheelbarrow	xe cút kít	no		final
+greenhouse	nhà kính trồng cây	no		final
+swimming pool	hồ bơi	no		final
+mailbox	hộp thư	no		final
+doorbell	chuông cửa	no		final
+smoke detector	máy báo khói	no		final
+dehumidifier	máy hút ẩm	no		final
+chopsticks	đũa	no		final
+trophy	cúp vô địch	no		final
+santa costume	đồ ông già noel	no		final
+wetsuit	đồ lặn	no		final
+hockey stick	gậy khúc côn cầu	no		final
+javelin	cây lao	no		final
+cowboy hat	mũ cao bồi	no		final
+walking stick	gậy chống	no		final
+nail clippers	đồ bấm móng tay	no		final
+tweezers	nhíp	no		final
+ashtray	gạt tàn	no		final
+knitting needles	kim đan	no		final
+ball of yarn	cuộn len	no		final
+abacus	bàn tính gảy	no		final
+motherboard	bo mạch chủ	no		final
+satellite dish	chảo vệ tinh	no		final
+cassette tape	băng cát xét	no		final
+karaoke machine	máy karaoke	no		final
+boombox	đài cát xét	no		final
+sari	áo sari	no		final
+coffin	quan tài	no		final
+moped	xe gắn máy	no		final
+caviar	trứng cá tầm	no		final
+lobster	tôm hùm	no		final
+durian	sầu riêng	no		final
+gravestone	bia mộ	no		final
+lifeboat	thuyền cứu sinh	no		final

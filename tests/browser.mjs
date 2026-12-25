@@ -30,14 +30,14 @@ for (const width of [1440, 390]) {
       await page.waitForFunction(() => window.lastSearch, null, { timeout: 900000 });
       return page.evaluate(() => window.lastSearch);
     };
-    out.first = await ask("ghế sofa da màu nâu");
+    out.first = await ask("brown leather sofa");
     await page.waitForLoadState("networkidle");
     await shot("search");
-    out.plain = await ask("ghe sofa da mau nau");
-    await shot("plain");
+    out.absent = await ask("jeans");
+    await shot("absent");
     // warm timings: the models are loaded now
     const times = [], rank = [];
-    for (const q of ["ô gấp màu đỏ", "giày tây da đen", "đèn bàn", "thảm phòng khách", "tai nghe không dây", "ốp lưng in hoa", "bình gốm", "kệ sách gỗ", "vòng cổ bạc", "bàn làm việc"]) {
+    for (const q of ["red folding umbrella", "black leather dress shoes", "table lamp", "living room rug", "wireless headphones", "phone case with flowers", "ceramic vase", "wooden bookshelf", "silver necklace", "desk"]) {
       const r = await ask(q);
       times.push(r.total);
       rank.push(r.rank);

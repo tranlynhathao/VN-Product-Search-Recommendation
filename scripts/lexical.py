@@ -1,8 +1,8 @@
-"""BM25 and the Vietnamese-to-English glossary. web/lib/search.js implements the same rules."""
+"""BM25 and the Vietnamese-to-English glossary, for the study of Vietnamese sentences. The page does not use them."""
 import collections, json, math, re, unicodedata
 from pathlib import Path
 
-GLOSSARY = json.loads((Path(__file__).parent.parent / "web/lib/glossary.json").read_text())
+GLOSSARY = json.loads((Path(__file__).parent.parent / "eval/glossary.json").read_text())
 WORD = re.compile(r"[^\W_]+")
 
 

@@ -1,57 +1,65 @@
 <!doctype html>
-<html lang="vi">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tiệm Tìm: tả món đồ, thấy món đồ</title>
-<meta name="description" content="Tả một món bằng tiếng Việt hoặc đưa một tấm ảnh: 12.000 món trong tiệm tự xếp lại, càng gần giữa càng khớp. Chạy ngay trong trình duyệt.">
+<title>The Corner Shop: describe a thing, see the thing</title>
+<meta name="description" content="Describe a thing or show a photo and all 11,917 things in the shop rearrange around the best match. If the shop has not got it, it says so. Runs in your browser.">
 <meta name="theme-color" content="#0a7d3e">
-<link rel="preload" href="fonts/phudu-300-900-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/phudu-300-900-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 <main>
   <section class="shop">
-    <div class="wall" id="wall" aria-label="Bức tường hàng">
+    <div class="wall" id="wall" aria-label="The wall of goods">
       <canvas id="paint" aria-hidden="true"></canvas>
       <div id="more" class="layer" aria-hidden="true"></div>
-      <h2 id="head" class="unseen">Trên kệ hôm nay</h2>
+      <h2 id="head" class="unseen">On the shelves today</h2>
       <ol id="list" class="layer"></ol>
       <p id="tag" hidden></p>
-      <p id="opening">Đang mở cửa…</p>
-      <div class="tools"><button type="button" id="whole">Cả tiệm</button><button type="button" id="out" aria-label="Thu nhỏ">−</button><button type="button" id="in" aria-label="Phóng to">+</button></div>
+      <p id="opening">Opening up…</p>
+      <div class="tools"><button type="button" id="whole">Whole shop</button><button type="button" id="out" aria-label="Zoom out">−</button><button type="button" id="in" aria-label="Zoom in">+</button></div>
     </div>
     <div class="board">
-      <h1>Tiệm Tìm</h1>
+      <h1>Corner Shop</h1>
       <form id="ask" role="search">
-        <input id="q" type="search" placeholder="Tả món bạn cần" aria-label="Tả món đồ cần tìm" autocomplete="off" spellcheck="false" enterkeyhint="search">
-        <button>Tìm</button>
+        <input id="q" type="search" placeholder="What do you need?" aria-label="Describe the thing you need" autocomplete="off" spellcheck="false" enterkeyhint="search">
+        <button>Find</button>
       </form>
-      <p class="examples queries"><button type="button">ghế cao quầy bar bọc nệm kem chân sắt đen</button> <button type="button">bình gốm lớn men đỏ cam để sàn</button> <button type="button">thắt lưng da nâu khóa bạc</button> <button type="button">kệ tivi gỗ có cửa kính</button> <button type="button">vi cam tay nu mau cam san ho duc lo hoa van</button></p>
-      <div class="examples photos"><button type="button" data-photo="chair.jpg" aria-label="Tìm theo ảnh mẫu: ghế"><img src="data/photos/chair.jpg" alt="" width="56" height="56"></button><button type="button" data-photo="shoe.jpg" aria-label="Tìm theo ảnh mẫu: giày"><img src="data/photos/shoe.jpg" alt="" width="56" height="56"></button><button type="button" data-photo="lamp.jpg" aria-label="Tìm theo ảnh mẫu: đèn bàn"><img src="data/photos/lamp.jpg" alt="" width="56" height="56"></button><label class="photo">Tìm bằng ảnh của bạn<input id="file" type="file" accept="image/*"></label></div>
+      <p class="examples queries"><button type="button">brown leather belt with a silver buckle</button> <button type="button">bar stool with cream cushion and black metal legs</button> <button type="button">large floor vase with an orange red glaze</button> <button type="button">wooden TV stand with glass doors</button> <button type="button">jeans</button></p>
+      <div class="examples photos"><button type="button" data-photo="chair.jpg" aria-label="Search by sample photo: chair"><img src="data/photos/chair.jpg" alt="" width="56" height="56"></button><button type="button" data-photo="shoe.jpg" aria-label="Search by sample photo: shoe"><img src="data/photos/shoe.jpg" alt="" width="56" height="56"></button><button type="button" data-photo="lamp.jpg" aria-label="Search by sample photo: table lamp"><img src="data/photos/lamp.jpg" alt="" width="56" height="56"></button><label class="photo">Use your own photo<input id="file" type="file" accept="image/*"></label></div>
       <p id="status" aria-live="polite"></p>
-      <div id="rec" hidden><span>Đã xem</span><ul id="recs"></ul><button id="clear" type="button">Quên hết</button></div>
+      <div id="rec" hidden><span>Seen</span><ul id="recs"></ul><button id="clear" type="button">Forget all</button></div>
     </div>
   </section>
   <section class="how">
-    <h2>Càng gần giữa càng khớp</h2>
-    <p>Tiệm có 12.000 món. Mỗi câu, mỗi ảnh là một cách xếp mới: món khớp nhất vào giữa, món xa ý nhất ra rìa. Kéo để đi quanh tiệm, chụm hai ngón hoặc bấm “Cả tiệm” để nhìn hết.</p>
-    <p>Bấm một món thì món đó vào giữa, và cả tiệm xếp lại theo nội dung những món bạn vừa bấm. Vì chỉ dựa vào nội dung nên món chưa ai mua vẫn được gợi ý.</p>
+    <h2>In colour if it fits, pale if it does not</h2>
+    <p>The shop has 11,917 things. A question moves them all: the best match goes to the middle, the rest line up around it. Things that really fit keep their colour, the others fade. When nothing fits, a sign says so. Drag to walk around, pinch or press “Whole shop” to see everything.</p>
+    <p>Click a thing and it takes the middle, and the shop rearranges around the things you just clicked. Only their looks and names count, so something nobody has bought yet can still be suggested.</p>
+  </section>
+  <section class="study" aria-labelledby="find-h">
+    <h2 id="find-h">How often it is right</h2>
+    <p class="note">Measured on questions that were not used to set anything up. A result is right when the product's name says it is that kind of thing. Ranges are 95% confidence intervals.</p>
+    <div class="scroll"><table>
+      <thead><tr><th scope="col">Asked in</th><th scope="col">English</th><th scope="col">Vietnamese</th></tr></thead>
+      <tbody id="found"></tbody>
+    </table></div>
+    <p class="note" id="found-note"></p>
   </section>
   <section class="study" aria-labelledby="study-h">
-    <h2 id="study-h">Gợi ý được đo đến đâu</h2>
-    <p class="note">Đo trên lịch sử mua trò chơi điện tử (Amazon Reviews 2023, 814.586 lượt, chia theo thời gian, 21.637 khách chấm), không phải trên hàng ở trang này. NDCG@10, càng cao càng tốt; trong ngoặc là khoảng tin cậy 95%.</p>
+    <h2 id="study-h">How good the suggestions are</h2>
+    <p class="note">Measured on the purchase history of video games (Amazon Reviews 2023, 814,586 reviews, split by time, 21,637 shoppers scored), not on the goods of this page. NDCG@10, higher is better; ranges are 95% confidence intervals.</p>
     <div class="scroll"><table>
-      <thead><tr><th scope="col">Cách gợi ý</th><th scope="col">Mọi món</th><th scope="col">Chỉ xếp hàng mới</th></tr></thead>
+      <thead><tr><th scope="col">Method</th><th scope="col">All products</th><th scope="col">New products only</th></tr></thead>
       <tbody>
-        <tr><th scope="row">Chuỗi (SASRec)</th><td>0,0106<small>0,0098 đến 0,0115</small></td><td>không xếp được</td></tr>
-        <tr><th scope="row">Hai tháp đọc tên món</th><td>0,0094<small>0,0086 đến 0,0102</small></td><td>0,0223<small>0,0204 đến 0,0242</small></td></tr>
-        <tr><th scope="row">Phổ biến nhất</th><td>0,0087<small>0,0080 đến 0,0094</small></td><td>0,0022<small>0,0017 đến 0,0027</small></td></tr>
-        <tr><th scope="row">Gần nội dung (đang dùng ở trang này)</th><td>0,0061<small>0,0054 đến 0,0067</small></td><td>0,0215<small>0,0196 đến 0,0234</small></td></tr>
+        <tr><th scope="row">Sequence model (SASRec)</th><td>0.0106<small>0.0098 to 0.0115</small></td><td>cannot rank them</td></tr>
+        <tr><th scope="row">Two towers reading names</th><td>0.0094<small>0.0086 to 0.0102</small></td><td>0.0223<small>0.0204 to 0.0242</small></td></tr>
+        <tr><th scope="row">Most popular</th><td>0.0087<small>0.0080 to 0.0094</small></td><td>0.0022<small>0.0017 to 0.0027</small></td></tr>
+        <tr><th scope="row">Similar content (used on this page)</th><td>0.0061<small>0.0054 to 0.0067</small></td><td>0.0215<small>0.0196 to 0.0234</small></td></tr>
       </tbody>
     </table></div>
-    <p class="note">Điểm tuyệt đối thấp: phải đoán đúng món trong hơn 25.000 món, qua khoảng thời gian nhiều năm. Với hàng mới, “phổ biến nhất” và các cách dựa trên mã món không có gì để dựa vào.</p>
-    <p class="note">Trang này còn xếp lại danh sách để bớt những món gần giống hệt nhau. Trên cùng phần kiểm tra, NDCG@10 của gợi ý theo nội dung đi từ 0,0061 (0,0054 đến 0,0067) thành 0,0061 (0,0055 đến 0,0068) khi xếp mọi món, và từ 0,0215 xuống 0,0211 (0,0192 đến 0,0230) khi chỉ xếp hàng mới. Mức xếp lại được chọn trên phần dò.</p>
+    <p class="note">The scores are low in absolute terms: the task is to name the next purchase among more than 25,000 products, over years. For new products, “most popular” and the methods built on product numbers have nothing to go by.</p>
+    <p class="note">The page also reorders the suggestions so that near twins do not crowd them. On the same test, content similarity goes from 0.0061 (0.0054 to 0.0067) to 0.0061 (0.0055 to 0.0068) over all products, and from 0.0215 down to 0.0211 (0.0192 to 0.0230) over new ones. The amount of reordering was chosen on the validation part.</p>
   </section>
 </main>
-<footer>Ảnh và mô tả sản phẩm: <a href="https://amazon-berkeley-objects.s3.amazonaws.com/index.html">Amazon Berkeley Objects</a>, giấy phép <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (đã thu nhỏ ảnh). Đây là cửa hàng mẫu, không bán hàng. Mô hình chạy ngay trong trình duyệt; câu gõ và ảnh của bạn không rời máy. <a href="https://github.com/tranlynhathao/VN-Product-Search-Recommendation">Mã nguồn và cách đo</a>.</footer>
+<footer>Product photos and descriptions: <a href="https://amazon-berkeley-objects.s3.amazonaws.com/index.html">Amazon Berkeley Objects</a>, licence <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (photos made smaller). A sample shop: nothing is for sale. The models run in your browser; what you type and your photos never leave your computer. <a href="https://github.com/tranlynhathao/VN-Product-Search-Recommendation">Source code and how it was measured</a>.</footer>
 <script type="module" src="app.js"></script>
 </html>

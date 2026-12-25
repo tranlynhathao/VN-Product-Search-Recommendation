@@ -72,7 +72,13 @@ a { color: var(--blue); text-underline-offset: .18em; }
 .wall.flying #list img { mix-blend-mode: multiply; }
 #more img.in, #list img.in { opacity: 1; }
 #more img { transition: opacity .25s; }
+#more img.in.pale { opacity: .18; }
 #more .hub { opacity: 1; padding: 0; object-fit: contain; border: 6px solid var(--red); background: #fff; }
+/* Hung in the middle when the shop has nothing that fits. */
+#more .sign { position: absolute; display: grid; align-content: center; justify-items: center; gap: .5rem; padding: 6%; overflow: hidden; background: var(--green); border: 0; text-align: center; container-type: inline-size; animation: hang .9s cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 50% 0; }
+.sign strong { font: 900 15cqw/.92 Phudu; color: var(--yellow); text-shadow: 1px 1px var(--red), 2px 2px var(--red), 3px 3px var(--red), 4px 4px var(--red); }
+.sign q { font: 700 8cqw/1.1 Phudu; color: #fff; overflow-wrap: anywhere; }
+@keyframes hang { from { rotate: -9deg; opacity: 0; } 55% { rotate: 3deg; opacity: 1; } to { rotate: 0deg; } }
 #list li { position: absolute; left: 0; top: 0; }
 .card { position: relative; width: 100%; height: 100%; display: block; cursor: pointer; }
 .card img { inset: 0; width: 100%; height: 100%; transition: transform .25s cubic-bezier(.2, 1.4, .4, 1); pointer-events: none; }

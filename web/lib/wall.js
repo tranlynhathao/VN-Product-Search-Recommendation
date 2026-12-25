@@ -1,5 +1,6 @@
 // The shop as one wall: every product has a place, and a question moves them all. Places are in pixels around the middle.
 const SIDE = 32, ROW = 110; // data/wall.webp: a square per product, squares in a row (scripts/wall.py)
+const PALE = 0.82; // how far a product that does not fit fades into the paper
 const LONG = 1.15, LATE = 0.45; // seconds: one move, and how much later the farthest product starts
 
 /**
@@ -48,8 +49,8 @@ export function between(from, to, t) {
 }
 
 const VERTEX = `#version 300 es
-in vec2 corner; in vec4 a; in vec4 b; in vec3 slot; in float hide;
-uniform float now; uniform vec3 view; uniform vec2 half_; uniform vec2 cells; out vec2 uv;
+in vec2 corner; in vec4 a; in vec4 b; in vec3 slot; in float hide; in vec2 soft;
+uniform float now; uniform vec3 view; uniform vec2 half_; uniform vec2 cells; out vec2 uv; out float pale;
 void main() {
   float t = clamp((now - slot.z) / ${LONG.toFixed(3)}, 0., 1.), e = t < .5 ? 4. * t * t * t : 1. - pow(2. - 2. * t, 3.) / 2.;
   float ra = length(a.xy), rb = length(b.xy), wa = ra < 1. ? atan(b.y, b.x + 1e-5) : atan(a.y, a.x), wb = rb < 1. ? wa : atan(b.y, b.x + 1e-5), turn = wb - wa;
@@ -60,16 +61,17 @@ void main() {
   gl_Position = vec4((at * view.z + view.xy) / half_ * vec2(1., -1.), 0., 1.);
   if (hide > .5) gl_Position = vec4(2., 2., 0., 1.);
   uv = (slot.xy + corner + .5) / cells;
+  pale = mix(soft.x, soft.y, e);
 }`;
 const FRAGMENT = `#version 300 es
-precision mediump float; in vec2 uv; uniform sampler2D wall; out vec4 colour;
-void main() { colour = vec4(texture(wall, uv).rgb, 1.); }`;
+precision mediump float; in vec2 uv; in float pale; uniform sampler2D wall; out vec4 colour;
+void main() { colour = vec4(mix(texture(wall, uv).rgb, vec3(1.), pale * ${PALE.toFixed(2)}), 1.); }`;
 
 export function createWall(root, { canvas, list, more, count, picture, card, onPick, onHover }) {
   const still = matchMedia("(prefers-reduced-motion: reduce)");
-  const from = new Float32Array(count * 4), to = new Float32Array(count * 4), slot = new Float32Array(count * 3), hide = new Float32Array(count);
+  const from = new Float32Array(count * 4), to = new Float32Array(count * 4), slot = new Float32Array(count * 3), hide = new Float32Array(count), soft = new Float32Array(count * 2);
   const view = { x: 0, y: 0, k: 1 }, aim = { x: 0, y: 0, k: 1 };
-  let began = -10, wide = 1, high = 1, asked = 0, top = [], extra = new Map(), order = null, hub = null, sharpen = 0, gl = null, flat = null, late = 0, buffers;
+  let began = -10, wide = 1, high = 1, asked = 0, top = [], extra = new Map(), order = null, hub = null, fits = Infinity, sharpen = 0, gl = null, flat = null, late = 0, buffers;
 
   for (let i = 0; i < count; i += 1) slot[3 * i] = i % ROW, slot[3 * i + 1] = Math.floor(i / ROW);
 
@@ -97,8 +99,8 @@ export function createWall(root, { canvas, list, more, count, picture, card, onP
       return () => (gl.bindBuffer(gl.ARRAY_BUFFER, buffer), gl.bufferSubData(gl.ARRAY_BUFFER, 0, data));
     };
     attribute("corner", new Float32Array([-0.5, -0.5, 0.5, -0.5, -0.5, 0.5, 0.5, 0.5]), 2, 0);
-    const a = attribute("a", from, 4), b = attribute("b", to, 4), s = attribute("slot", slot, 3), h = attribute("hide", hide, 1);
-    buffers = { places: () => (a(), b(), s(), h()), hide: h, uniform: Object.fromEntries(["now", "view", "half_", "cells"].map((n) => [n, gl.getUniformLocation(program, n)])) };
+    const a = attribute("a", from, 4), b = attribute("b", to, 4), s = attribute("slot", slot, 3), h = attribute("hide", hide, 1), p = attribute("soft", soft, 2);
+    buffers = { places: () => (a(), b(), s(), h(), p()), hide: h, uniform: Object.fromEntries(["now", "view", "half_", "cells"].map((n) => [n, gl.getUniformLocation(program, n)])) };
     gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
     gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, picture);
@@ -126,8 +128,10 @@ export function createWall(root, { canvas, list, more, count, picture, card, onP
       if (hide[i]) continue;
       const [x, y, w, h] = moving ? at(i, now) : cell(i), size = Math.min(w, h) * 0.94;
       if (Math.abs(x * view.k + view.x) > wide / 2 + size * view.k || Math.abs(y * view.k + view.y) > high / 2 + size * view.k) continue;
+      flat.globalAlpha = 1 - PALE * soft[2 * i + 1];
       flat.drawImage(picture, slot[3 * i] * SIDE, slot[3 * i + 1] * SIDE, SIDE, SIDE, x - size / 2, y - size / 2, size, size);
     }
+    flat.globalAlpha = 1;
   }
 
   let last = 0;
@@ -176,6 +180,7 @@ export function createWall(root, { canvas, list, more, count, picture, card, onP
       const img = new Image(), [x, y, w, h] = cell(i);
       img.alt = "";
       img.src = `data/img/${i}.webp`;
+      img.classList.toggle("pale", soft[2 * i + 1] > 0);
       img.style.cssText = `left:${x - w / 2}px;top:${y - h / 2}px;width:${w}px;height:${h}px`;
       extra.set(i, img);
       more.append(img);
@@ -201,11 +206,13 @@ export function createWall(root, { canvas, list, more, count, picture, card, onP
   }
 
   /** Give every product a new place. `places` is in the order of the ranks. */
-  function send(ranks, places, jump) {
+  function send(ranks, places, jump, fit = Infinity) {
     const now = clock();
     for (let i = 0; i < count; i += 1) from.set(at(i, now), 4 * i);
     ranks.forEach((i, rank) => {
       to.set(places.subarray(4 * rank, 4 * rank + 4), 4 * i);
+      soft[2 * i] = soft[2 * i + 1];
+      soft[2 * i + 1] = rank < fit ? 0 : 1;
       slot[3 * i + 2] = jump || still.matches ? -LONG : Math.sqrt(rank / count) * LATE;
     });
     if (jump) from.set(to);
@@ -216,14 +223,18 @@ export function createWall(root, { canvas, list, more, count, picture, card, onP
     Object.assign(aim, { x: 0, y: 0, k: 1 });
   }
 
-  /** order: every product, the best first. centre: an element for the middle instead of the first product. */
-  function arrange(ranks, centre = null, jump = false) {
+  /**
+   * order: every product, the best first. centre: an element for the middle instead of the first product.
+   * fit: how many of the first products really fit; all others stay pale and get no card.
+   */
+  function arrange(ranks, centre = null, fit = Infinity, jump = false) {
     order = ranks;
     hub = centre;
+    fits = fit;
     const size = Math.max(150, Math.min(320, Math.min(wide * 0.52, high * 0.42)));
     const places = rings(count + 1, Math.min(size * 1.3, wide * 0.62), size, wide / high);
-    send(ranks, hub ? places.subarray(4) : places, jump);
-    top = ranks.slice(0, 30).map((i, rank) => {
+    send(ranks, hub ? places.subarray(4) : places, jump, fit);
+    top = ranks.slice(0, Math.min(30, fit)).map((i, rank) => {
       const node = card(i, !hub && rank === 0), [, , w, h] = cell(i), img = node.querySelector("img");
       node.style.width = `${w}px`;
       node.style.height = `${h}px`;
@@ -318,7 +329,7 @@ export function createWall(root, { canvas, list, more, count, picture, card, onP
   new ResizeObserver(() => {
     if (wide === root.clientWidth && high === root.clientHeight) return;
     resize();
-    if (order) arrange(order, hub, true);
+    if (order) arrange(order, hub, fits, true);
     else draw();
   }).observe(root);
 
